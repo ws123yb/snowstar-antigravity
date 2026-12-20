@@ -92,6 +92,10 @@ namespace Snowstar {
             if(Hidden || a==null || current!=a.Host || !a.Fresh || Win.IsIconic(current) ||
                 !Win.GetWindowRect(current,out bounds)) {Hide();return;}
             if(bounds.Value.Size!=a.Window.Size){Hide();return;}
+            if(effort.Active && pet.Visible){
+                if(effort.Covers(pet.Bounds))pet.Hide();
+                return;
+            }
             var card=a.Card;
             card.Offset(bounds.Left-a.Window.Left,bounds.Top-a.Window.Top);
             Draw(card,bounds.Top,Win.GetDpiForWindow(current)/96.0,true);
@@ -118,7 +122,7 @@ namespace Snowstar {
             }
             artist.Paint(buffer,motion,now,h);
             var location=new Point(first+(int)Math.Round(motion.Position*span)-h,rail.Top+depth/2-buffer.Height);
-            if(visible) pet.Present(buffer,location);
+            if(visible && !effort.Covers(new Rectangle(location,buffer.Size))) pet.Present(buffer,location);
         }
         protected override void Dispose(bool disposing) {
             if(disposing) {effort.Dispose(); artist.Dispose(); timer.Dispose(); pet.Dispose(); snow.Dispose(); if(buffer!=null) buffer.Dispose();}

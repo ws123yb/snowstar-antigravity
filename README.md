@@ -2,7 +2,7 @@
 
 在 Google Antigravity 的输入框上养一只会散步的伙伴。窗口缩放、侧栏变化、输入多行文字时，伙伴跟着输入框上沿移动。八套纯色外观可以单独选择，桌宠也能配你自己的主题。
 
-**[下载 Windows 主题套装](https://github.com/ws123yb/snowstar-antigravity/releases/download/v3.0.0/Snowstar-v3.0.0-Windows.zip)**　·　[只要桌宠 EXE](https://github.com/ws123yb/snowstar-antigravity/releases/download/v3.0.0/Snowstar-Pet.exe)　·　[独立桌宠插件 ZIP](https://github.com/ws123yb/snowstar-antigravity/releases/download/v3.0.0/Snowstar-Pet-v3.0.0-Plugin.zip)
+**[下载 Windows 主题套装](https://github.com/ws123yb/snowstar-antigravity/releases/download/v3.0.1/Snowstar-v3.0.1-Windows.zip)**　·　[只要桌宠 EXE](https://github.com/ws123yb/snowstar-antigravity/releases/download/v3.0.1/Snowstar-Pet.exe)　·　[独立桌宠插件 ZIP](https://github.com/ws123yb/snowstar-antigravity/releases/download/v3.0.1/Snowstar-Pet-v3.0.1-Plugin.zip)
 
 ![亚麻白主题和星雪猫娘的本地预览](docs/snowstar-v3.png)
 
@@ -42,7 +42,7 @@ agy plugin install https://github.com/ws123yb/snowstar-antigravity
 ## 互动与主题
 
 - 左键单击伙伴跳跃，轻扫头顶互动，按住拖动。右键打盹，再按一次唤醒。
-- 左键点星星加速追逐。右键星星尝试展开当前模型的思考强度滑块。只有识别到同型号的多个有效档位时才启用，拖动后放开确认。客户端更改菜单结构时请用原生菜单。预览页上的强度调整仅演示外观。
+- 左键点星星加速追逐。**右键点伙伴旁的小星星**，在模型按钮上方打开思考强度滑块。
 - 托盘可调大小、速度、安静阅读和脚下薄雪，默认不下雪。设置、图集和缓存保存在 `%LOCALAPPDATA%\Snowstar\`。
 - 在 **Settings → Appearance** 里分别选择浅色与深色预设。沿用旧版 `snowstar` ID 的预设现在为石墨黑。[旧版星空套装](https://github.com/ws123yb/snowstar-antigravity/releases/tag/v2.0.0) 仍可单独下载。
 
@@ -53,7 +53,16 @@ agy plugin install https://github.com/ws123yb/snowstar-antigravity
 | 鼠尾草 | 松针绿 |
 | 樱灰 | 鸢尾紫 |
 
-![石墨黑和点阵思考强度滑块的本地预览](docs/snowstar-dark.png)
+## 调节思考强度
+
+在 Antigravity 聊天页，右键点伙伴旁的小星星。向左拖动偏向速度，向右偏向更深入的思考。直接点刻度也可以。滑钮在松手时吸附，最高档会显示动态点阵。档位取自当前模型的原生菜单。
+
+- 桌面版会展开原生模型菜单，短暂移动鼠标以展开子菜单，再将鼠标移回原位。期间移动鼠标会中止自动归位。请等滑块出现后再拖动。
+- 松手后插件会核对模型名和实际档位，读回目标档位才显示「已应用」。如果未能确认，请查看原生模型菜单。操作不会发送消息。
+- 在 Antigravity 2.42.0 的 Gemini Helium 上实测过低 → 中 → 低。其他模型的可用选项以客户端为准。
+- 网页预览可点模型旁的彩色档位或右键小星星。档位在本地保存，箭头按钮按所选档位演示思考时长。网页不会连接桌面客户端。
+
+![石墨黑主题的思考强度滑块预览](docs/snowstar-dark.png)
 
 ## 运行范围
 
@@ -71,8 +80,8 @@ node build.mjs
 python tools/check.py
 python tools/package.py
 python tools/package_pet.py
-agy plugin validate --strict dist/Snowstar-v3.0.0-Windows.zip
-agy plugin validate --strict dist/Snowstar-Pet-v3.0.0-Plugin.zip
+agy plugin validate --strict dist/Snowstar-v3.0.1-Windows.zip
+agy plugin validate --strict dist/Snowstar-Pet-v3.0.1-Plugin.zip
 ```
 
 安装 Playwright 和 Chromium 后，`python tools/render_test.py` 检查预览页。构建命令加 `-Live` 可在已解锁的 Windows 桌面测试透明点穿和输入框锚点。运行时请展开 Antigravity 聊天窗口。将经验证的三个角色包按 `deepseek.zip`、`claude.zip`、`gpt.zip` 放在 `.work/companions/` 后，可执行 `python tools/local_preview.py` 生成供本机使用的离线预览。

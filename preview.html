@@ -25,18 +25,27 @@
   <h1>今天，想做点什么？</h1>
   <main>
     <button class="pet" aria-label="星雪猫娘"><canvas width="256" height="256"></canvas><span id="emotion"></span></button>
-    <button id="star" aria-label="追星"><img src="assets/star.svg" alt=""></button>
+    <button id="star" aria-label="点击追星，右键调节思考强度"><img src="assets/star.svg" alt=""></button>
     <textarea rows="1" aria-label="模拟输入框" placeholder="写下你的想法…"></textarea>
     <footer>
-      <button id="model" popovertarget="reason" aria-label="思考强度"><svg viewBox="0 0 20 20" class="bars"><path d="M3 15v-3M8 15V9m5 6V6m5 9V3"/></svg>思考强度<span>高</span><svg><use href="#down"/></svg></button>
-      <span class="local">本地预览</span>
+      <button id="model" popovertarget="reason" aria-label="调节 Gemini Helium 思考强度">Gemini Helium<span>中</span></button>
+      <span class="local" role="status">本地模拟</span>
       <button id="send" aria-label="预览发送动画，不发送内容"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
     </footer>
   </main>
   <section id="reason" popover>
-    <label>思考强度<output id="level">高</output><input id="effort" type="range" min="0" max="3" step="1" value="2"></label>
-    <div class="marks"><span>低</span><span>中</span><span>高</span><span>极高</span></div>
-    <small>演示档位，不会更改模型。</small>
+    <div class="caption"><label for="effort">思考强度</label><strong>中</strong></div>
+    <div class="ends"><button>更快</button><button>更智能</button></div>
+    <div class="rail">
+      <div class="groove" aria-hidden="true">
+        <div class="level"></div>
+        <div class="ticks"><i></i><i></i><i></i><i></i></div>
+        <canvas id="field" width="460" height="52"></canvas>
+      </div>
+      <div class="handle"></div>
+      <input id="effort" type="range" min="0" max="3" step="1" value="1" aria-describedby="scope">
+    </div>
+    <span id="scope">仅模拟交互。真实切档请在反重力中右键小星星。</span>
   </section>
   <nav aria-label="选择伙伴"></nav>
   <p id="hint" role="status">轻点跳跃 · 摸摸头 · 拖动换位 · 右键休息</p>

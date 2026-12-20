@@ -36,11 +36,56 @@ with sync_playwright() as pw:
                 page.wait_for_timeout(300)
                 assert page.evaluate("guest ? guest.naturalWidth===1536 && guest.naturalHeight===2288 : sprites.every(img=>img.complete)")
                 page.screenshot(path=out/f'{who}{width}.png')
-            page.locator('#model').click()
-            page.locator('#effort').press('ArrowRight')
-            assert page.locator('#model span').text_content()=='极高'
-            page.keyboard.press('Escape')
+        page.locator('#model').click()
+        slider=page.locator('#effort')
+        if width<640:
+            assert page.locator('#reason').bounding_box()['y']>page.locator('#model').bounding_box()['y']
+        slider.press('Home')
+        sx,sy=center(slider)
+        half=slider.bounding_box()['width']/2-10
+        page.mouse.move(sx-half,sy)
+        page.mouse.down()
+        page.mouse.move(sx+half/3,sy,steps=12)
+        assert page.locator('#model span').text_content()=='低'
+        assert page.locator('.caption strong').text_content()=='高'
+        page.mouse.up()
+        assert slider.input_value()=='2'
+        assert page.locator('#model span').text_content()=='高'
+        page.wait_for_timeout(200)
+        page.screenshot(path=out/f'effort{width}.png')
+        slider.press('ArrowRight')
+        assert page.locator('#model span').text_content()=='极高'
+        for n,label in enumerate(['低','中','高','极高']):
+            page.mouse.click(sx+half*(n*2/3-1),sy)
+            assert slider.input_value()==str(n)
+            assert page.locator('.caption strong').text_content()==label
+            assert page.locator('#model span').text_content()==label
+            assert page.locator('#field').is_visible()==(n==3)
+        page.locator('.ends button').first.click()
+        assert slider.input_value()=='0'
+        page.locator('.ends button').last.click()
+        page.wait_for_timeout(220)
+        page.screenshot(path=out/f'apex{width}.png')
+        page.keyboard.press('Escape')
+        page.mouse.click(*center(page.locator('#star')),button='right')
+        assert slider.is_visible()
+        page.keyboard.press('Escape')
+        page.reload()
+        assert slider.input_value()=='3'
+        page.locator('#send').click()
+        wait('read')
+        assert page.locator('.local').text_content()=='极高 · 模拟思考中'
+        wait('jump')
+        assert page.locator('.local').text_content()=='本地模拟'
+        wait('walk')
+        if local.exists():
             page.locator('[popovertarget=settings]').click()
+            page.locator('#size').press('Home')
+            small=pet.bounding_box()['width']
+            page.locator('#size').press('End')
+            assert pet.bounding_box()['width']>small*2
+            page.locator('#size').press('Home')
+            for _ in range(8): page.locator('#size').press('ArrowRight')
             page.locator('#quiet').check()
             wait('read')
             page.locator('#quiet').uncheck()
@@ -76,6 +121,6 @@ with sync_playwright() as pw:
         page.mouse.click(*center(page.locator('#star')))
         wait('run')
         assert not errors,errors
-        print('OK',width,'walk, click, focus, nap, multiline, drag, pat, chase, offline')
+        print('OK',width,'effort drag / keyboard / click / reload / local demo, size, walk, click, focus, nap, multiline, drag, pat, chase, offline')
         page.close()
     browser.close()

@@ -29,6 +29,29 @@ namespace Snowstar {
             Expect(Effort.Parse("Gemini 4 Neon High",out key)==5 && key=="gemini 4 neon","effort picker matches named model");
             Expect(Effort.Parse("Gemini 4 Neon (Low) 1M",out key)==3 && key=="gemini 4 neon 1m","effort respects context size");
             Expect(Effort.Parse("Send now",out key)<0 && Effort.Detent(-1,3)==0 && Effort.Detent(300,3)==2,"reject unrelated control and clamp");
+            Expect(Effort.Parse("Select model, current: Gemini Helium Extra High",out key)==7 &&
+                   key=="gemini helium" && Effort.ShortLabel("Extra High")==7,"native extra high tier");
+            Expect(Effort.GroupLabel("Gemini Helium Medium New","gemini helium",4) &&
+                   !Effort.GroupLabel("Gemini Helium Medium New","gemini helium",3) &&
+                   !Effort.GroupLabel("Gemini Helium Medium New","gemini 4 neon",4),"match current model and tier only");
+            for(int n=2;n<=10;n++)
+                for(int i=0;i<n;i++)
+                    if(Effort.Detent(25+214.0*i/(n-1),n)!=i)throw new Exception("bad slider mapping");
+            using(var slider=Effort.Slider(1.5,new[]{3,4,5,7},2,"已应用")){
+                Expect(slider.GetPixel(0,0).A==0 && slider.GetPixel(252,114).R==255,"slider rendering and DPI");
+                if(args.Length>0)slider.Save(System.IO.Path.Combine(args[0],"slider.png"));
+            }
+            using(var apex=Effort.Slider(1.5,new[]{3,4,5,7},3,"",-1,1.8)){
+                if(args.Length>0)apex.Save(System.IO.Path.Combine(args[0],"apex.png"));
+                Expect(apex.GetPixel(358,114).R==255,"highest tier handle");
+            }
+            double prior=-1;
+            for(int x=0;x<270;x++){
+                double p=Effort.Travel(x,4);
+                if(p<prior || p>3 || Effort.Detent(x,4)!=(int)Math.Floor(p+.5))
+                    throw new Exception("slider drag tracking");
+                prior=p;
+            }
             var m=new Motion();
             for(int i=0;i<96;i++) m.Tick(i*.05,.05,500,122);
             Expect(m.Position>=0 && m.Position<1 && m.Direction<0,"turn at edge");

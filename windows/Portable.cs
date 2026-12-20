@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 [assembly: AssemblyTitle("Snowstar Pet")]
 [assembly: AssemblyProduct("Snowstar Pet for Antigravity")]
-[assembly: AssemblyVersion("3.0.0.0")]
+[assembly: AssemblyVersion("3.0.1.0")]
 
 namespace Snowstar {
     internal sealed class Portable : IDisposable {
@@ -122,7 +122,7 @@ namespace Snowstar {
             menu.Closed+=delegate {Save();};
             menu.Items.Add(new ToolStripSeparator());
             Item("操作说明", delegate {
-                MessageBox.Show("在 Antigravity 聊天窗口中，单击伙伴跳跃，轻扫头顶、拖动换位置，右键打盹。\n\n左键点星星追逐，右键点星星尝试调节当前模型的思考强度。\n\n可导入 GIF 或 8 列 9 行或 11 行的透明图集，单帧比例 192 × 208。","Snowstar",MessageBoxButtons.OK,MessageBoxIcon.Information);
+                MessageBox.Show("在 Antigravity 聊天窗口中，单击伙伴跳跃，轻扫头顶、拖动换位置，右键打盹。\n\n左键点星星追逐，右键点星星调节思考强度，拖动或点档名即可。读取菜单时鼠标会短暂移动并返回。\n\n可导入 GIF 或 8 列 9 行或 11 行的透明图集，单帧比例 192 × 208。","Snowstar",MessageBoxButtons.OK,MessageBoxIcon.Information);
             });
             Item("退出 Snowstar",delegate {app.ExitThread();});
             icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
