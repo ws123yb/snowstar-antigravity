@@ -19,7 +19,9 @@ namespace Snowstar {
         private double previous;
         private Point pressed;
         private Rectangle snowBounds;
-        internal bool ShowSnow=true, Hidden;
+        internal bool ShowSnow, Hidden;
+        internal void Select(int index,string file){artist.Select(index,file);motion.Sleep(false);motion.RestUntil=Now+.7;}
+        internal readonly Effort effort=new Effort();
         internal double ScaleFactor=1;
         private double Now {get {return clock.Elapsed.TotalSeconds;}}
 
@@ -47,7 +49,11 @@ namespace Snowstar {
             if(snow.Visible) snow.Hide();
         }
         internal void Press(object sender,MouseEventArgs e) {
-            if(e.Button==MouseButtons.Right){motion.Sleep(!motion.Sleeping);return;}
+            if(e.Button==MouseButtons.Right){
+                if(buffer!=null && Painter.StarBounds(motion,Now,h,buffer.Width/2f,buffer.Height-1).Contains(e.Location)) effort.Open(locator.Latest);
+                else motion.Sleep(!motion.Sleeping);
+                return;
+            }
             if(e.Button!=MouseButtons.Left || buffer==null) return;
             down=true; pressed=Cursor.Position;
             grab=pressed.X-(first+(int)Math.Round(span*motion.Position));
@@ -62,6 +68,7 @@ namespace Snowstar {
                     motion.Drag((double)(cursor.X-first-grab)/span);
             } else if(!down && buffer!=null) {
                 motion.HoverUntil=Now+.36;
+                motion.Look=((int)Math.Round(Math.Atan2(e.X-buffer.Width*.5,buffer.Height-h*.6-e.Y)*8/Math.PI)+16)%16;
                 if(e.Y<buffer.Height-h*.46 && Math.Abs(e.X-buffer.Width*.5)<h*.35) {
                     int x=Cursor.Position.X;
                     if(Math.Abs(x-hoverX)<h*.5) rub+=Math.Abs(x-hoverX);
@@ -114,7 +121,7 @@ namespace Snowstar {
             if(visible) pet.Present(buffer,location);
         }
         protected override void Dispose(bool disposing) {
-            if(disposing) {timer.Dispose(); pet.Dispose(); snow.Dispose(); if(buffer!=null) buffer.Dispose();}
+            if(disposing) {effort.Dispose(); artist.Dispose(); timer.Dispose(); pet.Dispose(); snow.Dispose(); if(buffer!=null) buffer.Dispose();}
             base.Dispose(disposing);
         }
     }
@@ -122,31 +129,24 @@ namespace Snowstar {
     internal static class Program {
         [STAThread] static int Main(string[] args) {
             Win.SetProcessDpiAwarenessContext(new IntPtr(-4));
-#if PET_ONLY
             if(Array.IndexOf(args,"--self-test")>=0) {
-                using(var test=new Companion()) {test.ShowSnow=false;return Portable.SelfTest(test);}
+                try{using(var test=new Companion()) {test.ShowSnow=false;return Portable.SelfTest(test);}}
+                catch(Exception ex){if(args.Length==2)System.IO.File.WriteAllText(args[1],ex.ToString());return 9;}
             }
-#endif
             bool first;
             using(var single=new Mutex(true,@"Local\Snowstar.Antigravity.Companion.v2",out first)) {
                 if(!first) {
-#if PET_ONLY
-                    if(args.Length==0) MessageBox.Show("星雪猫娘已在运行。若使用了主题套装，请先停用套装里的猫娘，再单独运行。","Snowstar",MessageBoxButtons.OK,MessageBoxIcon.Information);
+                    if(args.Length==0) MessageBox.Show("Snowstar 已在运行。右键托盘星星可切换角色，升级前请先退出旧版本。","Snowstar",MessageBoxButtons.OK,MessageBoxIcon.Information);
                     if(Array.IndexOf(args,"--test-singleton")>=0) return 11;
-#endif
                     return 0;
                 }
                 Application.EnableVisualStyles();
                 using(var companion=new Companion()){
-#if PET_ONLY
                     companion.ShowSnow=false;
                     if(Array.IndexOf(args,"--test-singleton")>=0) return 12;
                     using(var tray=new Portable(companion,Array.IndexOf(args,"--sidecar")>=0)) {
                         companion.Start();Application.Run(companion);
                     }
-#else
-                    companion.Start();Application.Run(companion);
-#endif
                 }
             }
             return 0;

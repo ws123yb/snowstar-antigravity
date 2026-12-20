@@ -1,97 +1,84 @@
-# Snowstar Pet · 星雪猫娘
+# Snowstar · 星雪
 
-**[直接下载独立猫娘 EXE](https://github.com/ws123yb/snowstar-antigravity/releases/download/v2.1.0/Snowstar-Pet.exe)** · [独立插件 ZIP](https://github.com/ws123yb/snowstar-antigravity/releases/download/v2.1.0/Snowstar-Pet-v2.1.0-Plugin.zip) · [星空主题套装](https://github.com/ws123yb/snowstar-antigravity/releases/tag/v2.0.0)
+在 Google Antigravity 的输入框上养一只会散步的伙伴。窗口缩放、侧栏变化、输入多行文字时，伙伴跟着输入框上沿移动。八套纯色外观可以单独选择，桌宠也能配你自己的主题。
 
-她沿着 Google Antigravity 聊天输入框的上沿来回走动，输入多行文字时跟着移动。**独立版无需安装主题，保留你的背景、配色和代码高亮。**
+**[下载 Windows 主题套装](https://github.com/ws123yb/snowstar-antigravity/releases/download/v3.0.0/Snowstar-v3.0.0-Windows.zip)**　·　[只要桌宠 EXE](https://github.com/ws123yb/snowstar-antigravity/releases/download/v3.0.0/Snowstar-Pet.exe)　·　[独立桌宠插件 ZIP](https://github.com/ws123yb/snowstar-antigravity/releases/download/v3.0.0/Snowstar-Pet-v3.0.0-Plugin.zip)
 
-![猫娘适配浅色、深色与多行输入框的离线互动预览](docs/portable.gif)
+![亚麻白主题和星雪猫娘的本地预览](docs/snowstar-v3.png)
 
-*动图来自本仓库的互动预览页。桌面版使用 Antigravity 自己的输入框和发送按钮。*
+*上图来自本地预览。下载源码后打开 `preview.html` 就能切换颜色和角色，输入不会发送。桌面插件使用 Antigravity 自己的聊天框，角色切换和大小调节在系统托盘。*
 
-## 只要猫娘
+## 快速安装
 
-适用于 Windows 10/11 x64，需 .NET Framework 4.8。定位基于 Antigravity 桌面版 2.42.0 的控件结构。请选择下列一种方式。
+适用于 Windows 10 / 11 x64、.NET Framework 4.8 和 Antigravity App 2.42.0。原生主题和 Windows 桌宠可以分开用。
 
-| 想怎么用 | 操作 |
+| 想怎么用 | 安装方式 |
 | --- | --- |
-| 下载后双击运行 | 只需 [Snowstar-Pet.exe](https://github.com/ws123yb/snowstar-antigravity/releases/download/v2.1.0/Snowstar-Pet.exe)。无需解压、管理员权限或调用终端。 |
-| 随 Antigravity 自动启停 | 将[独立插件 ZIP](https://github.com/ws123yb/snowstar-antigravity/releases/download/v2.1.0/Snowstar-Pet-v2.1.0-Plugin.zip) 解压到 `%USERPROFILE%\.gemini\config\plugins\snowstar-pet\`，确保里面直接包含 `plugin.json`，或用下方命令安装。 |
+| 主题和伙伴一起用 | 将主题套装 ZIP 解压到 `%USERPROFILE%\.gemini\config\plugins\snowstar-antigravity\`，启用插件并在 **Themes** 下选择 **Apply**。 |
+| 保留自己的背景 | 双击独立 EXE，或把独立插件 ZIP 解压到 `%USERPROFILE%\.gemini\config\plugins\snowstar-pet\` 随客户端启动。 |
+| 只换配色 | 应用主题后，从托盘菜单隐藏或退出伙伴。 |
 
-```sh
-agy plugin install https://github.com/ws123yb/snowstar-antigravity/tree/main/pet
-```
-
-切回 Antigravity，打开一个聊天输入框。猫娘只在这个窗口位于前台且识别到输入框时出现。右键任务栏通知区域的星星图标，可以切换大小、开关脚下的薄雪、隐藏或退出。默认关闭薄雪，退出后不保存设置。手动启动的 EXE 会驻留在托盘，等待下次切回聊天。插件版如果想长期停用，请关闭 `snowstar-pet` 插件。
-
-独立 EXE、独立插件和 2.0 主题套装共用单实例保护，先启动的版本优先。已有 2.0 套装并只想换壁纸时，可以直接改外观预设。想改用独立版的托盘功能时，请先停用旧套装再启动独立版。
-
-## 想同时安装星空主题
-
-适用于 **Windows 10/11 x64、.NET Framework 4.8、Antigravity App 2.42.0+**。互动功能使用一个随插件启动的 Windows 程序。可先下载源码，用浏览器打开 `preview.html` 试用，不需要联网、启动服务或运行 exe。
-
-[下载 Windows 互动版 ZIP](https://github.com/ws123yb/snowstar-antigravity/releases/download/v2.0.0/Snowstar-v2.0.0-Windows.zip) · [只要壁纸或使用其他系统，查看 1.0 版](https://github.com/ws123yb/snowstar-antigravity/releases/tag/v1.0.0)
-
-1. 解压 Windows ZIP 到 `%USERPROFILE%\.gemini\config\plugins\snowstar-antigravity\`，确认里面直接包含 `plugin.json`。如果旧版本文件被占用，先退出 Antigravity 再替换。也可以用下面的命令从仓库安装。
-2. 在桌面版 **Customizations → Installed** 中找到 **Snowstar · 星雪猫娘**，启用插件。插件启用时，Antigravity 会管理互动程序。
-3. 在 **Themes** 下点击 **Apply** 应用星空，也可从 **Settings → Appearance → Dark Theme Preset** 选择 Snowstar。
-4. 回到新对话或现有聊天。猫娘只在 Antigravity 位于前台且识别到输入框时出现。设置界面、最小化或切到其他应用时会隐藏。
+文件夹内第一层应直接包含 `plugin.json`。也可以在终端用以下命令安装套装。
 
 ```sh
 agy plugin install https://github.com/ws123yb/snowstar-antigravity
 ```
 
-![星空主题套装的离线互动预览](docs/snowstar.gif)
+只装独立插件用 `agy plugin install https://github.com/ws123yb/snowstar-antigravity/tree/main/pet`。两个版本共用一个托盘实例，选择一个就够了。覆盖升级前先退出旧版。EXE 未签名，支持从源码构建。
 
-## 互动
+## 四位伙伴
 
-| 操作 | 反应 |
+右键任务栏通知区的星星切换。星雪内置，其他三个角色首次选择时经确认从作者的 GitHub 仓库读取，校验 SHA-256 后保存在本机。以后可以离线使用。
+
+| 角色 | 看动作 | 特征 |
+| --- | --- | --- |
+| 星雪 | [原版互动](docs/portable.gif) | 蓝发、猫耳、星形发夹 |
+| DeepSeek · 鲸鱼娘 | [动作 GIF](https://github.com/yfcyy889-ops/codex-ai-anime-girl-pets/blob/main/DeepSeek娘/deepseek-maiden-v2/previews/all-states.gif) | 蓝白女仆裙、鲸尾 |
+| Claude · 大小姐 | [动作 GIF](https://github.com/yfcyy889-ops/codex-ai-anime-girl-pets/blob/main/Claude娘/claude-maiden-v2/previews/all-states.gif) | 橙发、花饰、书本 |
+| ChatGPT · 白龙娘 | [动作 GIF](https://github.com/yfcyy889-ops/codex-ai-anime-girl-pets/blob/main/GPT龙娘/gpt-dragon-girl-v2/previews/all-states.gif) | 白发、紫角、龙翼 |
+
+三款可选伙伴使用作者的透明动画图集，支持左右独立步态、待机、招呼、悬停注视等。按原帧播放时，举书、挥手或眨眼会随角色不同而变化。需要系统能解码 WebP。也可用 **导入本地角色** 打开 GIF、PNG、WebP 或包含单张 `spritesheet.webp` / `spritesheet.png` 的 ZIP，最大 24 MB。图集要求 8 列、9 行或 11 行，单帧比例 192 × 208。GIF 按帧时长循环，只有一个动作。首次导入前请确认你可以使用这份素材。
+
+## 互动与主题
+
+- 左键单击伙伴跳跃，轻扫头顶互动，按住拖动。右键打盹，再按一次唤醒。
+- 左键点星星加速追逐。右键星星尝试展开当前模型的思考强度滑块。只有识别到同型号的多个有效档位时才启用，拖动后放开确认。客户端更改菜单结构时请用原生菜单。预览页上的强度调整仅演示外观。
+- 托盘可调大小、速度、安静阅读和脚下薄雪，默认不下雪。设置、图集和缓存保存在 `%LOCALAPPDATA%\Snowstar\`。
+- 在 **Settings → Appearance** 里分别选择浅色与深色预设。沿用旧版 `snowstar` ID 的预设现在为石墨黑。[旧版星空套装](https://github.com/ws123yb/snowstar-antigravity/releases/tag/v2.0.0) 仍可单独下载。
+
+| 浅色 | 深色 |
 | --- | --- |
-| 单击猫娘 | 跳起来，头顶冒爱心 |
-| 在头上左右轻扫 | 眯眼笑，举起双手 |
-| 左键拖动 | 沿输入框移动，松手后继续散步 |
-| 点彩色四角星 | 加速追星，扬起雪花 |
-| 右键点猫娘 | 坐下打盹，再点右键唤醒 |
+| 亚麻白 | 石墨黑 |
+| 雾蓝 | 峡湾蓝 |
+| 鼠尾草 | 松针绿 |
+| 樱灰 | 鸢尾紫 |
 
-独立 EXE 可从托盘退出。卸载独立插件用 `agy plugin uninstall snowstar-pet`。如果使用主题套装，先切回 **Default** 再执行 `agy plugin uninstall snowstar-antigravity`。
+![石墨黑和点阵思考强度滑块的本地预览](docs/snowstar-dark.png)
 
-## 如何定位
+## 运行范围
 
-Windows 伴随程序通过 UI Automation 检查前台 Antigravity 的编辑控件和外层卡片，读取控件类型、样式标识和边界。它用最外层输入卡片的上沿确定跑道，避开右侧搜索框。窄窗口下自动缩小，检测失败时隐藏。布局变化后可能有短暂延迟，未来客户端更改控件类型或样式标识可能影响定位。
+桌宠通过 Windows UI Automation 定位前台 Antigravity 输入卡片。切到其他应用、窗口最小化或无法识别输入框时自动隐藏。模型滑块仅在主动操作时读取模型按钮与菜单项。程序不获取输入框的值，不截屏，不读取聊天记录，不修改客户端安装文件。角色请求只访问固定版本的 GitHub 资源。打开网页预览时，选择第三方角色才会发起下载。
 
-程序不读取输入值或聊天正文，不截屏、不联网、不监听键盘、不注入客户端、不修改应用安装文件。透明区域和雪条允许鼠标点穿。互动程序只处理角色所在窗口的鼠标事件。无需管理员权限、调试端口、密钥或额外开机任务。
+卸载套装前先切回默认主题，然后运行 `agy plugin uninstall snowstar-antigravity`。独立插件用 `agy plugin uninstall snowstar-pet`。手动运行的 EXE 可直接从托盘退出。缓存和导入的角色会保留在本机。
 
-若星空已出现但没有猫娘，先确认窗口已恢复并打开聊天输入框，再检查插件的 **Automations** 中是否已运行 Snowstar。发行包中的 exe 未签名，可以自行检查并编译源码。
+## 构建与验证
 
-## 源码与验证
-
-- `themes/snowstar.json`、`art/sky.webp` 和 `build.mjs` 提供配色与水彩星空。
-- `windows/Anchor.cs` 跟踪输入框。`Motion.cs` 负责状态与步态。`Painter.cs`、`Layer.cs` 和 `Snowstar.cs` 实现绘制、命中区域与鼠标操作。
-- `art/walk.png` 和 `art/cat.png` 包含十二个动作帧。`art/star.png` 是星星图标的透明位图。
-- `preview.html` 和 `preview.js` 是浏览器演示，输入只留在当前页面。
-- `windows/Portable.cs` 实现独立版托盘菜单，`pet/` 是不含主题的完整插件目录。
-
-独立版可用以下命令构建。单文件程序内嵌动作图和图标，不依赖仓库所在目录。打包脚本会同步更新 `pet/` 内的发布文件。
-
-```powershell
-.\windows\portable.ps1 -Test
-python tools/package_pet.py
-agy plugin validate --strict pet
-```
-
-在 Windows PowerShell 中运行以下命令。需要 Node.js 18+、Python 3.10+ 和 Windows 自带的 64 位 .NET Framework 编译器。运行测试不会向任何聊天发送内容。
+在 Windows PowerShell 下运行，需 Node.js 18+、Python 3.10+、.NET Framework 4.8 和 agy。
 
 ```powershell
 node build.mjs
 .\windows\build.ps1 -Test
 python tools/check.py
 python tools/package.py
-agy plugin validate --strict dist/Snowstar-v2.0.0-Windows.zip
+python tools/package_pet.py
+agy plugin validate --strict dist/Snowstar-v3.0.0-Windows.zip
+agy plugin validate --strict dist/Snowstar-Pet-v3.0.0-Plugin.zip
 ```
 
-加上 `-Live` 可在已解锁的桌面显示短暂的本地测试窗口，检查鼠标命中、透明点穿和可见输入框定位。先恢复 Antigravity 窗口并打开新对话。运行 `python tools/render_test.py` 需要安装 Playwright 和 Chromium，可验证预览页的鼠标交互和多行输入布局。
+安装 Playwright 和 Chromium 后，`python tools/render_test.py` 检查预览页。构建命令加 `-Live` 可在已解锁的 Windows 桌面测试透明点穿和输入框锚点。运行时请展开 Antigravity 聊天窗口。将经验证的三个角色包按 `deepseek.zip`、`claude.zip`、`gpt.zip` 放在 `.work/companions/` 后，可执行 `python tools/local_preview.py` 生成供本机使用的离线预览。
 
-## 参考
+## 来源与说明
 
-画面灵感来自 [Eliza Huang 的冬日主题展示](https://x.com/eliza_huang/status/2134387819594551398)。角色动作与水彩星空由 AI 辅助绘制。交互设计调研了 [Hakimi Pet](https://github.com/Atiantis-qq/antigravity-hakimi-pet)、[Gemini-chan](https://github.com/OrangeOrcaDraws/gemini-chan-antigravity-pet) 和 [Physics Clawd](https://github.com/Ramirez0291/physics-clawd-pet) 的公开功能。
+可选角色包来自 [yfcyy889-ops / Codex AI 娘桌宠合集](https://github.com/yfcyy889-ops/codex-ai-anime-girl-pets/tree/0b8f2dc035d9645684dcb291888a21d53920a36d)。角色设计参考 [上善无形与 ZipZipPipe 等人的社区作品](https://github.com/HABAI182/ai-girls-atlas)。图集归各自作者，未打入公开发行包，使用与再分发请遵循原作者说明。项目与相关模型品牌无官方关联。
 
-[官方主题说明](https://antigravity.google/docs/themes/) · [Sidecar 说明](https://antigravity.google/docs/sidecars/) · [插件安装指南](https://antigravity.google/docs/plugins/)
+星雪的冬日灵感来自 [Eliza Huang 的主题展示](https://x.com/eliza_huang/status/2134387819594551398)。外观与滑块交互参考 [AGY Claude Style](https://github.com/0DNANCY/agy-claude-style)。[Antigravity 主题说明](https://antigravity.google/docs/themes/) · [Sidecar 说明](https://antigravity.google/docs/sidecars/)

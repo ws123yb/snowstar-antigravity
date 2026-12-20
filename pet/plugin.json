@@ -1,8 +1,8 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "snowstar-pet",
-  "displayName": "Snowstar Pet · 独立猫娘",
-  "version": "2.1.0",
+  "displayName": "Snowstar Pet · 独立伙伴",
+  "version": "3.0.0",
   "logo": "assets/star.svg",
   "description": "Interactive catgirl for the Antigravity composer on Windows x64. Keeps your existing theme, background, palette and code highlighting.",
   "author": { "name": "ws123yb", "url": "https://github.com/ws123yb" },

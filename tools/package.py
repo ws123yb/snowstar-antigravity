@@ -5,8 +5,8 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 root = Path(__file__).resolve().parents[1]
 plugin = json.loads((root / 'plugin.json').read_text(encoding='utf8'))
-package = root / 'dist' / 'windows' / plugin['name']
-files = ['plugin.json','themes/snowstar.json','assets/sky.svg','assets/star.svg',
+package = root / 'dist' / 'v3' / plugin['name']
+files = ['plugin.json',*(p.relative_to(root).as_posix() for p in sorted((root/'themes').glob('*.json'))),'assets/star.svg',
          'sidecars/companion/sidecar.json','sidecars/companion/Snowstar.exe']
 if package.exists():
     unexpected = [p for p in package.rglob('*') if p.is_file() and p.relative_to(package).as_posix() not in files]

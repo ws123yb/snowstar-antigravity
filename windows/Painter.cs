@@ -7,7 +7,19 @@ using System.Runtime.InteropServices;
 using System.IO;
 
 namespace Snowstar {
-    public class Painter {
+    public class Painter : IDisposable {
+        internal Atlas Current;
+        internal void Select(int index,string path) {
+            if(index>0 && !Atlas.Verified(index,Atlas.FileFor(index)))throw new InvalidDataException("请重新获取该角色包。");
+            var next=index==0?null:Atlas.Load(index<0?path:Atlas.FileFor(index));
+            if(Current!=null)Current.Dispose();
+            Current=next;
+        }
+        public void Dispose() {
+            if(Current!=null)Current.Dispose();
+            foreach(var p in poses)p.Dispose();
+            star.Dispose();
+        }
         private readonly Bitmap[] poses=new Bitmap[12];
         private readonly Bitmap star;
         private readonly int[] x={154,391,638,153,384,638,146,389,643,148,386,640};
@@ -82,7 +94,18 @@ namespace Snowstar {
                 g.DrawImage(star,-box.Width/2,-box.Height/2,box.Width,box.Height);
                 g.Restore(state);
 
-                int n=(int)m.Frame;
+                if(Current!=null) {
+                    bool flip;
+                    var src=Current.Source(m,now,out flip);
+                    state=g.Save();
+                    g.TranslateTransform(mid,floor-(float)m.Lift);
+                    if(flip)g.ScaleTransform(-1,1);
+                    float height=h*Math.Min(1f,src.Height/(float)src.Width);
+                    float w=height*src.Width/(float)src.Height;
+                    g.DrawImage(Current.Sheet,new RectangleF(-w/2,-height*Current.Ground,w,height),src,GraphicsUnit.Pixel);
+                    g.Restore(state);
+                }else{
+                int n=m.Frame==Pose.Read?(int)Pose.Idle:(int)m.Frame;
                 var sprite=poses[n];
                 float scale=h/(n<6?230f:215f);
                 state=g.Save();
@@ -90,6 +113,8 @@ namespace Snowstar {
                 g.ScaleTransform((m.Direction<0?-1:1)*scale,scale);
                 g.DrawImage(sprite,new Rectangle(-x[n],-y[n],sprite.Width,sprite.Height),0,0,sprite.Width,sprite.Height,GraphicsUnit.Pixel);
                 g.Restore(state);
+
+                }
 
                 if(now<m.HeartUntil) {
                     float t=(float)(1-Motion.Clamp(m.HeartUntil-now));

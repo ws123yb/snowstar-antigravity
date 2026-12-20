@@ -1,13 +1,15 @@
 using System;
 
 namespace Snowstar {
-    public enum Pose {Walk0,Walk1,Walk2,Walk3,Happy,Nap,Run0,Run1,Run2,Run3,Jump,Idle}
+    public enum Pose {Walk0,Walk1,Walk2,Walk3,Happy,Nap,Run0,Run1,Run2,Run3,Jump,Idle,Read}
 
     public sealed class Motion {
         public double Position=.28, Lift, StarX=.60;
-        public int Direction=1;
+        public int Direction=1, Look;
         public Pose Frame=Pose.Idle;
-        public bool Sleeping, Dragging;
+        public bool Sleeping, Dragging, Quiet;
+        public double Speed=1;
+        private double nextBreak=18,readingUntil;
         public double HeartUntil, DashUntil, RestUntil, JumpUntil, HoverUntil;
         private double steps, lastPat=-2;
         public static double Clamp(double x) {return Math.Max(0,Math.Min(1,x));}
@@ -20,6 +22,7 @@ namespace Snowstar {
             HeartUntil=now+.95; RestUntil=now+.88;
         }
         public void Chase(double now) {
+            readingUntil=0;
             Sleeping=false; JumpUntil=HeartUntil=RestUntil=HoverUntil=0;
             Direction=Position>.5?-1:1; DashUntil=now+1.75; steps=0;
         }
@@ -40,9 +43,13 @@ namespace Snowstar {
                 Lift=height*1.74*t*(1-t); Frame=Pose.Jump;
             } else if(now<HeartUntil) Frame=Pose.Happy;
             else if(now<RestUntil || now<HoverUntil) Frame=Pose.Idle;
+            else if(now>=DashUntil && (Quiet || now<readingUntil || now>nextBreak)) {
+                if(now>nextBreak){nextBreak=now+22;readingUntil=now+3.6;}
+                Frame=Pose.Read;
+            }
             else {
                 bool run=now<DashUntil;
-                double distance=dt*height*(run?2.45:.86);
+                double distance=dt*height*(run?2.45:.86*Speed);
                 steps+=distance/height*(run?4.15:6.6);
                 Position+=Direction*distance/Math.Max(1,span);
                 if(Position<=0 || Position>=1) {

@@ -17,7 +17,7 @@ namespace Snowstar {
         }
         [STAThread] public static int Main(string[] args) {
             try {return Run(args);}
-            catch(Exception ex) {Console.WriteLine("FAILED: "+ex.Message);return 1;}
+            catch(Exception ex) {Console.WriteLine("FAILED: "+ex);return 1;}
         }
         static int Run(string[] args) {
             Win.SetProcessDpiAwarenessContext(new IntPtr(-4));
@@ -25,6 +25,10 @@ namespace Snowstar {
             var b=new Rectangle(780,1125,855,177);
             Expect(Locator.Valid(a,new Rectangle(788,1186,840,61),b),"accept outer composer with toolbar");
             Expect(!Locator.Valid(a,new Rectangle(1694,129,819,47),new Rectangle(1694,129,819,47)),"reject side panel search");
+            string key;
+            Expect(Effort.Parse("Gemini 4 Neon High",out key)==5 && key=="gemini 4 neon","effort picker matches named model");
+            Expect(Effort.Parse("Gemini 4 Neon (Low) 1M",out key)==3 && key=="gemini 4 neon 1m","effort respects context size");
+            Expect(Effort.Parse("Send now",out key)<0 && Effort.Detent(-1,3)==0 && Effort.Detent(300,3)==2,"reject unrelated control and clamp");
             var m=new Motion();
             for(int i=0;i<96;i++) m.Tick(i*.05,.05,500,122);
             Expect(m.Position>=0 && m.Position<1 && m.Direction<0,"turn at edge");
@@ -59,7 +63,29 @@ namespace Snowstar {
                     if(img.GetPixel(0,0).A>0 || img.GetPixel(200,265).A==0) throw new Exception("bad alpha "+pose);
                 }
             }
-            Console.WriteLine("OK 12 transparent poses");
+            Console.WriteLine("OK 12 original poses");
+            using(var frame=new Bitmap(320,300,PixelFormat.Format32bppPArgb)){
+                foreach(var id in new[]{"deepseek","claude","gpt"}) {
+                    var path=System.IO.Path.Combine(".work","companions",id+".zip");
+                    if(!System.IO.File.Exists(path))continue;
+                    Expect(Atlas.Verified(Array.IndexOf(Atlas.Images,id),path),id+" verified ZIP");
+                    painter.Select(-1,path);
+                    foreach(Pose pose in Enum.GetValues(typeof(Pose))){
+                        m.Frame=pose;m.Sleeping=pose==Pose.Nap;
+                        for(int d=-1;d<=1;d+=2){
+                            m.Direction=d;
+                            for(int i=0;i<8;i++){
+                                painter.Paint(frame,m,15+i*.12,152);
+                                bool opaque=false;
+                                for(int y=170;y<295;y+=6)opaque|=frame.GetPixel(160,y).A>100;
+                                if(!opaque || frame.GetPixel(0,0).A!=0)throw new Exception(id+" frame "+pose);
+                            }
+                        }
+                        if(args.Length>0)frame.Save(System.IO.Path.Combine(args[0],id+"-"+pose+".png"));
+                    }
+                }
+            }
+            painter.Select(0,null);
             if(Array.IndexOf(args,"--live")>=0) {
                 var locator=new Locator();
                 int pid;
@@ -102,10 +128,12 @@ namespace Snowstar {
                     if(found==null) {Console.WriteLine("no visible composer");continue;}
                     Console.WriteLine("Live: "+found.Card);
                     Expect(locator.Find(p.MainWindowHandle).Card==found.Card,"live recheck");
+                    if(Array.IndexOf(args,"--inspect-picker")>=0 && Win.GetForegroundWindow()==p.MainWindowHandle)Expect(Effort.CheckMenu(found),"native model menu");
                     verified=true;
                 }
                 if(!verified){Console.WriteLine("SKIP live locator: open a visible Antigravity chat.");return 2;}
             }
+            painter.Dispose();
             return 0;
         }
     }
