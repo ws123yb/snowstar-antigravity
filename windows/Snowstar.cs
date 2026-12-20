@@ -19,6 +19,8 @@ namespace Snowstar {
         private double previous;
         private Point pressed;
         private Rectangle snowBounds;
+        internal bool ShowSnow=true, Hidden;
+        internal double ScaleFactor=1;
         private double Now {get {return clock.Elapsed.TotalSeconds;}}
 
         internal Companion() {
@@ -80,7 +82,7 @@ namespace Snowstar {
             Anchor a=locator.Latest;
             var current=Win.GetForegroundWindow();
             Win.RectangleEdges bounds;
-            if(a==null || current!=a.Host || !a.Fresh || Win.IsIconic(current) ||
+            if(Hidden || a==null || current!=a.Host || !a.Fresh || Win.IsIconic(current) ||
                 !Win.GetWindowRect(current,out bounds)) {Hide();return;}
             if(bounds.Value.Size!=a.Window.Size){Hide();return;}
             var card=a.Card;
@@ -90,14 +92,16 @@ namespace Snowstar {
         internal void Draw(Rectangle card,int top,double dpi,bool visible) {
             double now=Now,dt=now-previous;
             previous=now;
-            h=(int)Math.Min(Math.Min(122*dpi,card.Width*.19),(card.Top-top-8)/1.88);
+            h=(int)Math.Min(Math.Min(122*dpi*ScaleFactor,card.Width*Math.Min(.245,.19*ScaleFactor)),(card.Top-top-8)/1.88);
             if(h<32){Hide();return;}
             first=card.Left+h;
             span=card.Width-h*2;
             motion.Tick(now,dt,span,h);
             int pad=(int)Math.Round(17*dpi), depth=Math.Max(3,(int)Math.Round(4*dpi));
-            var rail=new Rectangle(card.Left+pad,card.Top-depth+1,card.Width-2*pad,depth);
-            if(visible && (!snow.Visible || rail!=snowBounds)) {
+            if(!ShowSnow && snow.Visible) snow.Hide();
+            if(!ShowSnow) depth=0;
+            var rail=new Rectangle(card.Left+pad,card.Top-depth,card.Width-2*pad,depth);
+            if(visible && ShowSnow && (!snow.Visible || rail!=snowBounds)) {
                 using(var line=Painter.Snow(rail.Width,rail.Height)) snow.Present(line,rail.Location);
                 snowBounds=rail;
             }
@@ -106,7 +110,7 @@ namespace Snowstar {
                 buffer=new Bitmap(h*2,(int)Math.Ceiling(h*1.84),PixelFormat.Format32bppPArgb);
             }
             artist.Paint(buffer,motion,now,h);
-            var location=new Point(first+(int)Math.Round(motion.Position*span)-h,rail.Top+depth/2-buffer.Height+1);
+            var location=new Point(first+(int)Math.Round(motion.Position*span)-h,rail.Top+depth/2-buffer.Height);
             if(visible) pet.Present(buffer,location);
         }
         protected override void Dispose(bool disposing) {
@@ -116,14 +120,36 @@ namespace Snowstar {
     }
 
     internal static class Program {
-        [STAThread] static void Main() {
+        [STAThread] static int Main(string[] args) {
             Win.SetProcessDpiAwarenessContext(new IntPtr(-4));
+#if PET_ONLY
+            if(Array.IndexOf(args,"--self-test")>=0) {
+                using(var test=new Companion()) {test.ShowSnow=false;return Portable.SelfTest(test);}
+            }
+#endif
             bool first;
             using(var single=new Mutex(true,@"Local\Snowstar.Antigravity.Companion.v2",out first)) {
-                if(!first) return;
+                if(!first) {
+#if PET_ONLY
+                    if(args.Length==0) MessageBox.Show("星雪猫娘已在运行。若使用了主题套装，请先停用套装里的猫娘，再单独运行。","Snowstar",MessageBoxButtons.OK,MessageBoxIcon.Information);
+                    if(Array.IndexOf(args,"--test-singleton")>=0) return 11;
+#endif
+                    return 0;
+                }
                 Application.EnableVisualStyles();
-                using(var companion=new Companion()){companion.Start();Application.Run(companion);}
+                using(var companion=new Companion()){
+#if PET_ONLY
+                    companion.ShowSnow=false;
+                    if(Array.IndexOf(args,"--test-singleton")>=0) return 12;
+                    using(var tray=new Portable(companion,Array.IndexOf(args,"--sidecar")>=0)) {
+                        companion.Start();Application.Run(companion);
+                    }
+#else
+                    companion.Start();Application.Run(companion);
+#endif
+                }
             }
+            return 0;
         }
     }
 }

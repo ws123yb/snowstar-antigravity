@@ -21,6 +21,10 @@ with sync_playwright() as pw:
             return rect['x']+rect['width']/2,rect['y']+rect['height']/2
         wait('walk')
         page.screenshot(path=out/f'preview{width}.png')
+        for mode in ['night','sky','paper']:
+            page.locator('[data-mode="'+mode+'"]').click()
+            assert page.locator('.sky').is_visible()==(mode=='sky')
+            assert page.locator('.pet').is_visible()
         text=page.locator('textarea')
         text.focus()
         px,py=center(pet)
@@ -36,7 +40,7 @@ with sync_playwright() as pw:
         text.fill('Line 1\nLine 2\nLine 3\nLine 4')
         page.wait_for_timeout(100)
         assert pet.bounding_box()['y'] < oldtop-30
-        assert abs(pet.bounding_box()['y']+pet.bounding_box()['height'] - page.locator('main').bounding_box()['y'] + 6) < 1.5
+        assert abs(pet.bounding_box()['y']+pet.bounding_box()['height'] - page.locator('main').bounding_box()['y']) < 1.5
         px,py=center(pet)
         page.mouse.move(px,py)
         page.mouse.down()

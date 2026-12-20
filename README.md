@@ -1,12 +1,31 @@
-# Snowstar · 星雪猫娘
+# Snowstar Pet · 星雪猫娘
 
-**Windows 版 Google Antigravity 的星空主题和互动猫娘。** 她在聊天输入框上沿散步，走到边缘会回头。输入框变高时，脚下的薄雪会跟着移动。
+**[直接下载独立猫娘 EXE](https://github.com/ws123yb/snowstar-antigravity/releases/download/v2.1.0/Snowstar-Pet.exe)** · [独立插件 ZIP](https://github.com/ws123yb/snowstar-antigravity/releases/download/v2.1.0/Snowstar-Pet-v2.1.0-Plugin.zip) · [星空主题套装](https://github.com/ws123yb/snowstar-antigravity/releases/tag/v2.0.0)
 
-![点击跳跃、摸头、输入多行、追星与休息的离线预览](docs/snowstar.gif)
+她沿着 Google Antigravity 聊天输入框的上沿来回走动，输入多行文字时跟着移动。**独立版无需安装主题，保留你的背景、配色和代码高亮。**
+
+![猫娘适配浅色、深色与多行输入框的离线互动预览](docs/portable.gif)
 
 *动图来自本仓库的互动预览页。桌面版使用 Antigravity 自己的输入框和发送按钮。*
 
-## 安装与启用
+## 只要猫娘
+
+适用于 Windows 10/11 x64，需 .NET Framework 4.8。定位基于 Antigravity 桌面版 2.42.0 的控件结构。请选择下列一种方式。
+
+| 想怎么用 | 操作 |
+| --- | --- |
+| 下载后双击运行 | 只需 [Snowstar-Pet.exe](https://github.com/ws123yb/snowstar-antigravity/releases/download/v2.1.0/Snowstar-Pet.exe)。无需解压、管理员权限或调用终端。 |
+| 随 Antigravity 自动启停 | 将[独立插件 ZIP](https://github.com/ws123yb/snowstar-antigravity/releases/download/v2.1.0/Snowstar-Pet-v2.1.0-Plugin.zip) 解压到 `%USERPROFILE%\.gemini\config\plugins\snowstar-pet\`，确保里面直接包含 `plugin.json`，或用下方命令安装。 |
+
+```sh
+agy plugin install https://github.com/ws123yb/snowstar-antigravity/tree/main/pet
+```
+
+切回 Antigravity，打开一个聊天输入框。猫娘只在这个窗口位于前台且识别到输入框时出现。右键任务栏通知区域的星星图标，可以切换大小、开关脚下的薄雪、隐藏或退出。默认关闭薄雪，退出后不保存设置。手动启动的 EXE 会驻留在托盘，等待下次切回聊天。插件版如果想长期停用，请关闭 `snowstar-pet` 插件。
+
+独立 EXE、独立插件和 2.0 主题套装共用单实例保护，先启动的版本优先。已有 2.0 套装并只想换壁纸时，可以直接改外观预设。想改用独立版的托盘功能时，请先停用旧套装再启动独立版。
+
+## 想同时安装星空主题
 
 适用于 **Windows 10/11 x64、.NET Framework 4.8、Antigravity App 2.42.0+**。互动功能使用一个随插件启动的 Windows 程序。可先下载源码，用浏览器打开 `preview.html` 试用，不需要联网、启动服务或运行 exe。
 
@@ -21,6 +40,8 @@
 agy plugin install https://github.com/ws123yb/snowstar-antigravity
 ```
 
+![星空主题套装的离线互动预览](docs/snowstar.gif)
+
 ## 互动
 
 | 操作 | 反应 |
@@ -31,7 +52,7 @@ agy plugin install https://github.com/ws123yb/snowstar-antigravity
 | 点彩色四角星 | 加速追星，扬起雪花 |
 | 右键点猫娘 | 坐下打盹，再点右键唤醒 |
 
-星空、飘雪、深色界面与语法高亮由主题提供。猫娘与小星星由插件的 Sidecar 绘制。两者的开关不同，切换到其他外观预设时，已启用的猫娘仍可工作。切回 **Default** 并停用 Snowstar 插件可完全关闭。只想移除安装时，可执行 `agy plugin uninstall snowstar-antigravity`。
+独立 EXE 可从托盘退出。卸载独立插件用 `agy plugin uninstall snowstar-pet`。如果使用主题套装，先切回 **Default** 再执行 `agy plugin uninstall snowstar-antigravity`。
 
 ## 如何定位
 
@@ -47,6 +68,15 @@ Windows 伴随程序通过 UI Automation 检查前台 Antigravity 的编辑控�
 - `windows/Anchor.cs` 跟踪输入框。`Motion.cs` 负责状态与步态。`Painter.cs`、`Layer.cs` 和 `Snowstar.cs` 实现绘制、命中区域与鼠标操作。
 - `art/walk.png` 和 `art/cat.png` 包含十二个动作帧。`art/star.png` 是星星图标的透明位图。
 - `preview.html` 和 `preview.js` 是浏览器演示，输入只留在当前页面。
+- `windows/Portable.cs` 实现独立版托盘菜单，`pet/` 是不含主题的完整插件目录。
+
+独立版可用以下命令构建。单文件程序内嵌动作图和图标，不依赖仓库所在目录。打包脚本会同步更新 `pet/` 内的发布文件。
+
+```powershell
+.\windows\portable.ps1 -Test
+python tools/package_pet.py
+agy plugin validate --strict pet
+```
 
 在 Windows PowerShell 中运行以下命令。需要 Node.js 18+、Python 3.10+ 和 Windows 自带的 64 位 .NET Framework 编译器。运行测试不会向任何聊天发送内容。
 

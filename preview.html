@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Snowstar · 星雪猫娘 | 互动预览</title>
+<title>Snowstar Pet · 独立猫娘 | 互动预览</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;background:#0e1323;color:#ecf2ff}
@@ -24,10 +24,27 @@ canvas{display:block;width:100%;height:100%;pointer-events:none}
 #star{transform:translateX(-50%);aspect-ratio:1}
 #star img{display:block;width:100%;height:100%;pointer-events:none}
 #emotion{position:absolute;top:-22%;width:100%;left:0;text-align:center;color:#ff93c5;font:600 21px/1.4 "Segoe UI",sans-serif;pointer-events:none}
-@media(max-height:480px){header{top:5%}h1{font-size:24px}p{font-size:12px}}
+nav{display:inline-flex;gap:4px;padding:4px;margin-top:17px;border-radius:30px;background:#7a8aaa20}
+nav button{font:inherit;font-size:13px;padding:5px 16px;border-radius:25px;cursor:pointer;border:0;background:none;color:inherit}
+nav button[aria-pressed=true]{background:#a6c6ff;color:#142341}
+body:not([data-look="sky"]) .sky, body:not([data-look="sky"]) main::before{display:none}
+body[data-look="paper"]{background:#f6f5f3;color:#22242b}
+body[data-look="paper"] main{background:white;border-color:#cfcfcf;box-shadow:0 9px 34px #3f445714}
+body[data-look="paper"] textarea::placeholder,body[data-look="paper"] p,body[data-look="paper"] footer{color:#596278}
+body[data-look="paper"] footer strong{color:#3b506d}
+body[data-look="night"]{background:#18191c}
+body[data-look="night"] main{background:#25262b;border-color:#494b53;box-shadow:0 9px 34px #0002}
+body[data-look="night"] p{color:#bbc0cf}
+@media(max-height:480px){header{top:5%}h1{font-size:24px}p{font-size:12px}nav{margin-top:4px}}
 </style>
+<body data-look="paper">
 <img class="sky" src="assets/sky.svg" alt="">
-<header><h1>Snowstar</h1><p>点猫娘跳跃 · 摸摸头 · 拖动换位置 · 点星星追逐 · 右键打盹</p></header>
+<header><h1>Snowstar Pet</h1><p>点猫娘跳跃 · 摸摸头 · 拖动换位置 · 点星星追逐 · 右键打盹</p>
+<nav aria-label="模拟不同背景">
+<button type="button" data-mode="paper" aria-pressed="true">浅色</button>
+<button type="button" data-mode="night" aria-pressed="false">深色</button>
+<button type="button" data-mode="sky" aria-pressed="false">星空</button>
+</nav></header>
 <main>
   <button class="pet" aria-label="星雪猫娘"><canvas width="256" height="256"></canvas><span id="emotion"></span></button>
   <button id="star" aria-label="追星"><img src="assets/star.svg" alt=""></button>
@@ -35,4 +52,5 @@ canvas{display:block;width:100%;height:100%;pointer-events:none}
   <footer><img width="22" height="22" src="assets/star.svg" alt=""><strong>星雪猫娘</strong><span>本地预览 · 不发送内容</span></footer>
 </main>
 <script src="preview.js"></script>
+</body>
 </html>

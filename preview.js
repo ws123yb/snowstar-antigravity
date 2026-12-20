@@ -1,4 +1,11 @@
 const select = s => document.querySelector(s);
+const choices=document.querySelectorAll('[data-mode]');
+for(const choice of choices) {
+  choice.onclick=()=>{
+    document.body.dataset.look=choice.dataset.mode;
+    choices.forEach(button=>button.setAttribute('aria-pressed',String(button===choice)));
+  };
+}
 const input=select('textarea'), pet=select('.pet'), star=select('#star'), emotion=select('#emotion');
 const main=select('main'), ctx=select('canvas').getContext('2d');
 const sprites=['walk','cat'].map(name=>{
@@ -63,7 +70,8 @@ function tick(){
     if(x===1||x===0){dir=x===1?-1:1;if(!fast)hold=now+.72}
   }
   const px=h+x*span;
-  pet.style.left=px+'px';pet.style.bottom='calc(100% + '+(7+lift)+'px)';
+  const baseline=document.body.dataset.look==='sky'?7:1;
+  pet.style.left=px+'px';pet.style.bottom='calc(100% + '+(baseline+lift)+'px)';
   pet.dataset.pose=['walk','walk','walk','walk','happy','nap','run','run','run','run','jump','idle'][pose];
   const [ax,ay]=anchors[pose], scale=256/(pose<6?230:215);
   const left=pose%3*256,top=pose%6<3?0:(pose<6?256:230);

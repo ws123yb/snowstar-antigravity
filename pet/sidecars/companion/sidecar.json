@@ -1,0 +1,7 @@
+{
+  "command": "./Snowstar-Pet.exe",
+  "args": ["--sidecar"],
+  "restart_policy": "on-failure",
+  "display_name": "Snowstar Pet · 独立猫娘",
+  "description": "Follows the input box and responds to the mouse. No theme, wallpaper, network, or chat text access."
+}
