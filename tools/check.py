@@ -13,7 +13,11 @@ theme_file, = (ROOT / 'themes').glob('*.json')
 assert theme_file.stat().st_size <= 65536
 theme = json.loads(theme_file.read_text(encoding='utf8'))
 assert theme['id'] == theme_file.stem and theme['mode']=='dark'
-assert set(theme['wallpapers']) == {'home','chat','chatColumn'}
+assert set(theme['wallpapers']) == {'home','chat'}
+sidecar = ROOT / 'sidecars' / 'companion'
+config = json.loads((sidecar / 'sidecar.json').read_text(encoding='utf8'))
+assert config['command'] == './Snowstar.exe' and config['args'] == []
+assert (sidecar / 'Snowstar.exe').read_bytes()[:2] == b'MZ'
 
 def luminance(value):
     assert re.fullmatch('#[0-9a-fA-F]{6}', value)
@@ -32,7 +36,7 @@ for surface in ['background','card','sidebar','cardStrong','sidebarStrong']:
     ratios.extend(contrast(c[surface],v) for v in theme['syntax'].values())
 assert min(ratios) >= 4.5
 print(f'Minimum contrast against solid UI surfaces: {min(ratios):.2f}:1')
-for src in [manifest['logo'], *(v['src'] for v in theme['wallpapers'].values())]:
+for src in sorted({manifest['logo'], *(v['src'] for v in theme['wallpapers'].values())}):
     asset = (ROOT/src).resolve()
     assert asset.is_relative_to(ROOT/'assets') and asset.stat().st_size <= 512*1024
     text = asset.read_text(encoding='utf8')
@@ -54,7 +58,7 @@ for src in [manifest['logo'], *(v['src'] for v in theme['wallpapers'].values())]
                 data = base64.b64decode(value.split(',')[1],validate=True)
                 assert data[:4]==b'RIFF' and data[8:12]==b'WEBP'
                 count += 1
-    assert count == {'home':2, 'sky':1, 'runner':1, 'star':0}[asset.stem]
+    assert count == {'sky':1, 'star':0}[asset.stem]
     if count:
         assert 'prefers-reduced-motion' in text
     print(f'{src}: {asset.stat().st_size} bytes, {count} embedded images')

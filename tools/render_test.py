@@ -1,28 +1,56 @@
-"""Optional browser checks. Requires Playwright for Python and Chromium."""
+"""Exercise the local demo with real pointer actions. Playwright + Chromium."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[1]
+out = root / '.work'
+out.mkdir(exist_ok=True)
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
-    external = []
-    for setting in ['no-preference', 'reduce']:
-        page = browser.new_page(reduced_motion=setting)
-        page.on('request', lambda r: external.append(r.url) if r.url.startswith('http') else None)
-        page.goto((ROOT/'preview.html').as_uri())
-        page.evaluate('Promise.all(Array.from(document.images, i=>i.decode()))')
-        for width, height in [(380,640),(640,480),(1280,800)]:
-            page.set_viewport_size(dict(width=width,height=height))
-            for scene, visible in [('chat',['sky','runner']),('start',['home'])]:
-                page.locator('label:has(#'+scene+')').click()
-                assert page.locator('img:visible, object:visible').evaluate_all('els=>els.map(i=>i.className)') == visible
-                page.wait_for_timeout(170)
-                before = page.screenshot()
-                page.wait_for_timeout(320)
-                after = page.screenshot()
-                assert (before==after) == (setting=='reduce'), (width, scene, setting)
-                assert page.evaluate('document.body.scrollWidth <= innerWidth')
-                print('OK',setting,width,height,scene)
+    for width,height in [(420,680),(850,636),(1280,790)]:
+        page = browser.new_page(viewport={'width':width,'height':height})
+        errors=[]
+        page.on('pageerror',lambda exc: errors.append(str(exc)))
+        page.on('request',lambda r: errors.append(r.url) if r.url.startswith('http') else None)
+        page.goto((root / 'preview.html').as_uri())
+        pet=page.locator('.pet')
+        def wait(pose):
+            page.wait_for_selector('.pet[data-pose="'+pose+'"]',timeout=2800)
+        def center(element):
+            rect=element.bounding_box()
+            return rect['x']+rect['width']/2,rect['y']+rect['height']/2
+        wait('walk')
+        page.screenshot(path=out/f'preview{width}.png')
+        text=page.locator('textarea')
+        text.focus()
+        px,py=center(pet)
+        page.mouse.click(px,py)
+        wait('jump')
+        assert page.evaluate('document.activeElement === document.querySelector("textarea")')
+        page.wait_for_timeout(1050)
+        px,py=center(pet)
+        page.mouse.click(px,py,button='right')
+        wait('nap')
+        px,py=center(pet)
+        oldtop=pet.bounding_box()['y']
+        text.fill('Line 1\nLine 2\nLine 3\nLine 4')
+        page.wait_for_timeout(100)
+        assert pet.bounding_box()['y'] < oldtop-30
+        assert abs(pet.bounding_box()['y']+pet.bounding_box()['height'] - page.locator('main').bounding_box()['y'] + 6) < 1.5
+        px,py=center(pet)
+        page.mouse.move(px,py)
+        page.mouse.down()
+        page.mouse.move(px+width*.21,py,steps=8)
+        page.mouse.up()
+        wait('idle')
+        assert center(pet)[0]>px+width*.08
+        x,y=center(pet)
+        page.mouse.move(x+12,y-15)
+        page.mouse.move(x-12,y-15,steps=4)
+        wait('happy')
+        page.mouse.click(*center(page.locator('#star')))
+        wait('run')
+        assert not errors,errors
+        print('OK',width,'walk, click, focus, nap, multiline, drag, pat, chase, offline')
         page.close()
-    assert not external, external
     browser.close()

@@ -1,0 +1,7 @@
+{
+  "command": "./Snowstar.exe",
+  "args": [],
+  "restart_policy": "on-failure",
+  "display_name": "Snowstar · 输入框猫娘",
+  "description": "Windows companion that tracks Antigravity composer bounds and reacts to mouse events on the pet."
+}

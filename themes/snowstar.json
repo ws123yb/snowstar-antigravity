@@ -43,8 +43,7 @@
     "regex": "#ffe29e"
   },
   "wallpapers": {
-    "home": { "src": "assets/home.svg" },
-    "chat": { "src": "assets/sky.svg" },
-    "chatColumn": { "src": "assets/runner.svg" }
+    "home": { "src": "assets/sky.svg" },
+    "chat": { "src": "assets/sky.svg" }
   }
 }

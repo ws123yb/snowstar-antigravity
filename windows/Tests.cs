@@ -1,0 +1,112 @@
+using System;
+using System.Threading;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Diagnostics;
+using System.Windows.Forms;
+namespace Snowstar {
+    internal static class Tests {
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        static extern IntPtr WindowFromPoint(Point point);
+        private static void Expect(bool value,string msg) {
+            if(!value) throw new Exception(msg);
+            Console.WriteLine("OK "+msg);
+        }
+        static MouseEventArgs Click(MouseButtons button,int x,int y) {
+            return new MouseEventArgs(button,1,x,y,0);
+        }
+        [STAThread] public static int Main(string[] args) {
+            try {return Run(args);}
+            catch(Exception ex) {Console.WriteLine("FAILED: "+ex.Message);return 1;}
+        }
+        static int Run(string[] args) {
+            Win.SetProcessDpiAwarenessContext(new IntPtr(-4));
+            var a=new Rectangle(359,0,2212,1361);
+            var b=new Rectangle(780,1125,855,177);
+            Expect(Locator.Valid(a,new Rectangle(788,1186,840,61),b),"accept outer composer with toolbar");
+            Expect(!Locator.Valid(a,new Rectangle(1694,129,819,47),new Rectangle(1694,129,819,47)),"reject side panel search");
+            var m=new Motion();
+            for(int i=0;i<96;i++) m.Tick(i*.05,.05,500,122);
+            Expect(m.Position>=0 && m.Position<1 && m.Direction<0,"turn at edge");
+            m.Pat(7);m.Tick(7.1,.03,500,122);
+            Expect(m.Frame==Pose.Happy,"pat");
+            m.Drag(.8);m.Tick(8,.05,500,122);
+            Expect(m.Dragging && m.Position==.8,"drag");
+            m.Drag(2);m.Drop(8.1);
+            Expect(m.Position==1 && !m.Dragging,"clamp and release");
+            m.Chase(9);m.Tick(9.1,.05,500,122);
+            Expect(m.Direction<0 && m.Position<1 && m.Frame>=Pose.Run0,"star chase");
+            using(var app=new Companion()) {
+                app.Draw(b,0,1.5,false);
+                var left=Click(MouseButtons.Left,160,150);
+                app.Press(null,left);app.Release(null,left);
+                Expect(app.motion.JumpUntil>0,"left click triggers jump");
+                app.Draw(b,0,1.5,false);
+                var right=Click(MouseButtons.Right,160,150);
+                app.Press(null,right);app.Draw(b,0,1.5,false);
+                Expect(app.motion.Frame==Pose.Nap,"right click sleeps");
+                app.Press(null,right);
+                Expect(!app.motion.Sleeping,"wake");
+                app.Draw(new Rectangle(0,210,360,230),0,1,false);
+                app.Draw(new Rectangle(0,305,960,100),0,1.25,false);
+            }
+            var painter=new Painter();
+            using(var img=new Bitmap(400,360,PixelFormat.Format32bppPArgb)) {
+                foreach(Pose pose in Enum.GetValues(typeof(Pose))) {
+                    m.Frame=pose;m.Direction=1;m.Lift=0;m.StarX=.66;m.DashUntil=0;
+                    painter.Paint(img,m,12,184);
+                    if(args.Length>0) img.Save(System.IO.Path.Combine(args[0],pose+".png"));
+                    if(img.GetPixel(0,0).A>0 || img.GetPixel(200,265).A==0) throw new Exception("bad alpha "+pose);
+                }
+            }
+            Console.WriteLine("OK 12 transparent poses");
+            if(Array.IndexOf(args,"--live")>=0) {
+                var locator=new Locator();
+                int pid;
+                Win.GetWindowThreadProcessId(Win.GetForegroundWindow(),out pid);
+                if(pid==0 || Process.GetProcessById(pid).ProcessName=="LockApp") {
+                    Console.WriteLine("SKIP live tests: no unlocked desktop.");return 2;
+                }
+                if(Array.IndexOf(args,"--geometry-only")<0)
+                using(var layer=new Layer(false))
+                using(var line=new Layer(true))
+                using(var bg=Painter.Snow(300,9))
+                using(var test=new Bitmap(400,360,PixelFormat.Format32bppPArgb)) {
+                    var foreground=Win.GetForegroundWindow();
+                    var screen=Screen.PrimaryScreen.WorkingArea;
+                    var at=new Point(screen.Left+screen.Width/2-200,screen.Top+screen.Height/2-230);
+                    m.Frame=Pose.Happy;
+                    painter.Paint(test,m,12,184);
+                    line.Present(bg,new Point(at.X,at.Y+360));
+                    layer.Present(test,at);
+                    Application.DoEvents();
+                    Thread.Sleep(120);
+                    layer.Present(test,at);
+                    Application.DoEvents();
+                    Expect(Win.GetForegroundWindow()==foreground,"overlay does not take focus");
+                    Expect(WindowFromPoint(new Point(at.X+200,at.Y+265))==layer.Handle,"pet hit target");
+                    Expect(WindowFromPoint(new Point(at.X+30,at.Y+30))!=layer.Handle,"empty pixel click through");
+                    Expect(WindowFromPoint(new Point(at.X+150,at.Y+367))!=line.Handle,"snow click through");
+                    layer.Hide();line.Hide();
+                }
+                bool verified=false;
+                foreach(var p in Process.GetProcessesByName("Antigravity")) {
+                    if(p.MainWindowHandle==IntPtr.Zero)continue;
+                    Console.WriteLine("Host minimized="+Win.IsIconic(p.MainWindowHandle)+" active="+(Win.GetForegroundWindow()==p.MainWindowHandle));
+                    if(Win.IsIconic(p.MainWindowHandle)) continue;
+                    Anchor found=null;
+                    for(int i=0;i<6 && found==null;i++) {
+                        found=locator.Find(p.MainWindowHandle);
+                        if(found==null) Thread.Sleep(500);
+                    }
+                    if(found==null) {Console.WriteLine("no visible composer");continue;}
+                    Console.WriteLine("Live: "+found.Card);
+                    Expect(locator.Find(p.MainWindowHandle).Card==found.Card,"live recheck");
+                    verified=true;
+                }
+                if(!verified){Console.WriteLine("SKIP live locator: open a visible Antigravity chat.");return 2;}
+            }
+            return 0;
+        }
+    }
+}
