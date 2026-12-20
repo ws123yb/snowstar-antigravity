@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 [assembly: AssemblyTitle("Snowstar Pet")]
 [assembly: AssemblyProduct("Snowstar Pet for Antigravity")]
-[assembly: AssemblyVersion("3.0.2.0")]
+[assembly: AssemblyVersion("3.0.3.0")]
 
 namespace Snowstar {
     internal sealed class Portable : IDisposable {
@@ -122,13 +122,13 @@ namespace Snowstar {
             menu.Closed+=delegate {Save();};
             menu.Items.Add(new ToolStripSeparator());
             Item("操作说明", delegate {
-                MessageBox.Show("在 Antigravity 聊天窗口中，单击伙伴跳跃，轻扫头顶、拖动换位置，右键打盹。\n\n左键点星星追逐，右键点星星调节思考强度，拖动圆钮或点刻度即可。读取菜单时鼠标会短暂移动并返回。\n\n可导入 GIF 或 8 列 9 行或 11 行的透明图集，单帧比例 192 × 208。","Snowstar",MessageBoxButtons.OK,MessageBoxIcon.Information);
+                MessageBox.Show("在 Antigravity 聊天窗口中，单击伙伴跳跃，轻扫头顶、拖动换位置，右键打盹。\n\n点模型旁的「思考强度」，或右键点伙伴身旁的小星星。窗口较窄时按钮在输入框右上方。拖动圆钮或点刻度即可。读取菜单时鼠标会短暂移动并返回。\n\n可导入 GIF 或 8 列 9 行或 11 行的透明图集，单帧比例 192 × 208。","Snowstar",MessageBoxButtons.OK,MessageBoxIcon.Information);
             });
             Item("退出 Snowstar",delegate {app.ExitThread();});
             icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             tray=new NotifyIcon{Text="Snowstar · 右键切换伙伴",Icon=icon,ContextMenuStrip=menu,Visible=true};
             tray.DoubleClick+=delegate {app.Hidden=!app.Hidden;};
-            if(!sidecar)tray.ShowBalloonTip(2600,"Snowstar 已启动","打开 Antigravity 聊天页，右键托盘星星切换伙伴。",ToolTipIcon.Info);
+            if(!sidecar)tray.ShowBalloonTip(2600,"Snowstar 已启动","在聊天框点「思考强度」调档，右键托盘星星切换伙伴。",ToolTipIcon.Info);
         }
         public void Dispose(){
             if(disposed)return;

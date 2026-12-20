@@ -4,7 +4,7 @@ Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
     $fx=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
     $refs=@("/r:$fx\WPF\UIAutomationClient.dll","/r:$fx\WPF\UIAutomationTypes.dll","/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:System.Xaml.dll","/r:System.IO.Compression.dll","/r:System.Drawing.dll","/r:System.Windows.Forms.dll")
-    $src=@("windows\Anchor.cs","windows\Layer.cs","windows\Motion.cs","windows\Painter.cs","windows\Snowstar.cs","windows\Portable.cs","windows\Atlas.cs","windows\Effort.cs","windows\EffortArt.cs")
+    $src=@("windows\Anchor.cs","windows\Layer.cs","windows\Motion.cs","windows\Painter.cs","windows\Snowstar.cs","windows\Portable.cs","windows\Atlas.cs","windows\Effort.cs","windows\EffortArt.cs","windows\EffortEntry.cs")
     $out='dist\Snowstar-Pet.exe'
     New-Item -ItemType Directory -Force -Path dist | Out-Null
     $png=[IO.File]::ReadAllBytes((Resolve-Path 'art\star.png').Path)

@@ -196,6 +196,7 @@ namespace Snowstar {
         internal bool Covers(Rectangle rect){return loading || (panel.Visible && panel.Bounds.IntersectsWith(rect));}
 
         internal Effort(){
+            BindEntry();
             animation.Tick+=delegate {
                 if(menu==null || !panel.Visible){animation.Stop();return;}
                 double now=motion.Elapsed.TotalSeconds;
@@ -211,7 +212,7 @@ namespace Snowstar {
             };
             timer.Tick+=delegate {
                 if(!InHost(owner) || (!dragging && (--ttl<1 ||
-                    (Control.MouseButtons!=MouseButtons.None && !panel.Bounds.Contains(Cursor.Position)))))Close();
+                    (Control.MouseButtons!=MouseButtons.None && !panel.Bounds.Contains(Cursor.Position) && !entry.Bounds.Contains(Cursor.Position)))))Close();
             };
             panel.MouseDown+=delegate(object sender,MouseEventArgs e){
                 if(e.Button!=MouseButtons.Left || menu==null || e.Y<38*scale){Close();return;}
@@ -306,6 +307,7 @@ namespace Snowstar {
             }else animation.Stop();
             using(var bmp=Slider(scale,menu==null?null:menu.Choices,highlight,status,position,stars,motion.Elapsed.TotalSeconds,animated)){
                 var badge=menu==null?new Point(owner.Card.Left+bmp.Width/2,owner.Card.Top):menu.Badge;
+                if(!owner.Entry.IsEmpty)badge=new Point(owner.Entry.Left+owner.Entry.Width/2,owner.Entry.Top);
                 var dest=new Point(badge.X-bmp.Width/2,badge.Y-bmp.Height-(int)(10*scale));
                 var area=Screen.FromHandle(owner.Host).WorkingArea;
                 dest.X=Math.Max(area.Left,Math.Min(dest.X,area.Right-bmp.Width));
@@ -325,6 +327,6 @@ namespace Snowstar {
             shape.CloseFigure();return shape;
         }
 
-        public void Dispose(){disposed=true;timer.Dispose();animation.Dispose();panel.Dispose();shadow.Dispose();}
+        public void Dispose(){disposed=true;timer.Dispose();animation.Dispose();entry.Dispose();panel.Dispose();shadow.Dispose();}
     }
 }

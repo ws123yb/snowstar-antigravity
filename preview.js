@@ -34,7 +34,7 @@ mountEffort(reason,saved,(n,display)=>{
   try{localStorage.setItem('snowstar.preview.effort',String(n))}catch{}
 });
 function place(){
-  const box=model.querySelector('span').getBoundingClientRect();
+  const box=select('#effort-entry').getBoundingClientRect();
   const width=Math.min(304,innerWidth-12);
   reason.style.left=Math.max(6,Math.min(innerWidth-width-6,box.x+(box.width-width)/2))+'px';
   const below=innerWidth<640 && box.bottom+110<=innerHeight;

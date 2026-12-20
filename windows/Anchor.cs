@@ -31,10 +31,10 @@ namespace Snowstar {
 
     internal sealed class Anchor {
         public readonly IntPtr Host;
-        public readonly Rectangle Window, Card;
+        public readonly Rectangle Window, Card, Entry;
         public readonly long Stamp;
-        public Anchor(IntPtr host, Rectangle window, Rectangle card) {
-            Host=host; Window=window; Card=card; Stamp=Stopwatch.GetTimestamp();
+        public Anchor(IntPtr host, Rectangle window, Rectangle card, Rectangle entry=default(Rectangle)) {
+            Host=host; Window=window; Card=card; Entry=entry; Stamp=Stopwatch.GetTimestamp();
         }
         public bool Fresh {get {return (Stopwatch.GetTimestamp()-Stamp)<Stopwatch.Frequency*2;}}
     }
@@ -65,6 +65,45 @@ namespace Snowstar {
                 card.Bottom>frame.Top+frame.Height*.48 && card.Bottom<=frame.Bottom+5 &&
                 card.Top>frame.Top+65 && card.Height<=frame.Height*.88;
         }
+        private Rectangle lastCard,entry;
+        private int refresh;
+        static readonly Condition buttons=new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.Button);
+        // Fit between native footer controls, leaving the model selector itself clickable.
+        internal static Rectangle EntryBounds(Rectangle card,Rectangle[] controls,double scale) {
+            int width=(int)Math.Round(112*scale),height=(int)Math.Round(26*scale);
+            int gap=(int)Math.Ceiling(6*scale);
+            var model=Rectangle.Empty;
+            foreach(var b in controls) {
+                if(b.Top<card.Bottom-42*scale || b.Left>card.Left+card.Width*.4 ||
+                    b.Width<52*scale || b.Height<height*.72 || !card.Contains(b))continue;
+                if(model.IsEmpty || b.Left<model.Left)model=b;
+            }
+            if(!model.IsEmpty){
+                int right=card.Right;
+                foreach(var b in controls)
+                    if(b.Right>model.Right && b.Bottom>model.Top && b.Top<model.Bottom)
+                        right=Math.Min(b.Left,right);
+                if(right-model.Right>=width+gap*2)
+                    return new Rectangle(model.Right+gap,model.Top+(model.Height-height)/2,width,height);
+            }
+            // Narrow layout or collapsed model selector. Keep clear of the editor.
+            return new Rectangle(card.Right-width-gap,card.Top-height-gap,width,height);
+        }
+        Anchor Located(IntPtr hwnd,Rectangle frame,Rectangle card,bool force) {
+            if(force || card!=lastCard || ++refresh>=5){
+                double scale=Win.GetDpiForWindow(hwnd)/96.0;
+                var row=new System.Collections.Generic.List<Rectangle>();
+                try{
+                    foreach(AutomationElement el in cached.FindAll(TreeScope.Descendants,buttons)){
+                        var b=Bounds(el);
+                        if(!b.IsEmpty && !el.Current.IsOffscreen)row.Add(b);
+                    }
+                }catch(ElementNotAvailableException){row.Clear();}
+                entry=EntryBounds(card,row.ToArray(),scale);
+                lastCard=card;refresh=0;
+            }
+            return new Anchor(hwnd,frame,card,entry);
+        }
         public Anchor Find(IntPtr hwnd) {
             Win.RectangleEdges wr;
             if(!Win.IsApp(hwnd) || !Win.GetWindowRect(hwnd,out wr)) return null;
@@ -74,7 +113,7 @@ namespace Snowstar {
                 if(!cached.Current.IsOffscreen) {
                     var b=Bounds(cached);
                     if(frame.Contains(b) && b.Width>142 && b.Height>38 && b.Top>frame.Top+65)
-                        return new Anchor(hwnd,frame,b);
+                        return Located(hwnd,frame,b,false);
                 }
             }
             cached=null;
@@ -108,7 +147,7 @@ namespace Snowstar {
             }
             if(best==null) return null;
             cached=best;
-            return new Anchor(hwnd,frame,card);
+            return Located(hwnd,frame,card,true);
         }
         public void Start() {
             var worker=new Thread(delegate() {

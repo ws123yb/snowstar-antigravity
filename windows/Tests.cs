@@ -25,6 +25,16 @@ namespace Snowstar {
             var b=new Rectangle(780,1125,855,177);
             Expect(Locator.Valid(a,new Rectangle(788,1186,840,61),b),"accept outer composer with toolbar");
             Expect(!Locator.Valid(a,new Rectangle(1694,129,819,47),new Rectangle(1694,129,819,47)),"reject side panel search");
+            var form=new Rectangle(891,1370,1153,123);
+            var fields=new[]{new Rectangle(901,1440,43,43),new Rectangle(943,1440,235,43),new Rectangle(1827,1440,110,43)};
+            var entry=Locator.EntryBounds(form,fields,1.5);
+            Expect(entry.Left>fields[1].Right && entry.Right<fields[2].Left && form.Contains(entry),"entry beside model with no overlap");
+            fields[2].X=1210;
+            Expect(Locator.EntryBounds(form,fields,1.5).Bottom<form.Top,"entry clears a crowded toolbar");
+            using(var icon=Effort.EntryImage(entry.Size,"思考强度",false)){
+                Expect(icon.GetPixel(icon.Width/2,icon.Height/2).A==255,"visible effort entry");
+                if(args.Length>0)icon.Save(System.IO.Path.Combine(args[0],"entry.png"));
+            }
             string key;
             Expect(Effort.Parse("Gemini 4 Neon High",out key)==5 && key=="gemini 4 neon","effort picker matches named model");
             Expect(Effort.Parse("Gemini 4 Neon (Low) 1M",out key)==3 && key=="gemini 4 neon 1m","effort respects context size");
@@ -174,7 +184,7 @@ namespace Snowstar {
                         if(found==null) Thread.Sleep(500);
                     }
                     if(found==null) {Console.WriteLine("no visible composer");continue;}
-                    Console.WriteLine("Live: "+found.Card);
+                    Console.WriteLine("Live: "+found.Card+" entry "+found.Entry);
                     Expect(locator.Find(p.MainWindowHandle).Card==found.Card,"live recheck");
                     if(Array.IndexOf(args,"--inspect-picker")>=0 && Win.GetForegroundWindow()==p.MainWindowHandle)Expect(Effort.CheckMenu(found),"native model menu");
                     verified=true;

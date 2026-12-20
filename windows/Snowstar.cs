@@ -45,6 +45,7 @@ namespace Snowstar {
         }
         private void Hide() {
             CancelDrag();
+            effort.HideEntry();
             if(pet.Visible) pet.Hide();
             if(snow.Visible) snow.Hide();
         }
@@ -91,22 +92,23 @@ namespace Snowstar {
             Win.RectangleEdges bounds;
             if(Hidden || a==null || current!=a.Host || !a.Fresh || Win.IsIconic(current) ||
                 !Win.GetWindowRect(current,out bounds)) {Hide();return;}
-            if(bounds.Value.Size!=a.Window.Size){Hide();return;}
+            if(bounds.Value!=a.Window){Hide();return;}
+            effort.ShowEntry(a);
             if(effort.Active && pet.Visible){
                 if(effort.Covers(pet.Bounds))pet.Hide();
                 return;
             }
-            var card=a.Card;
-            card.Offset(bounds.Left-a.Window.Left,bounds.Top-a.Window.Top);
-            Draw(card,bounds.Top,Win.GetDpiForWindow(current)/96.0,true);
+            Draw(a.Card,bounds.Top,Win.GetDpiForWindow(current)/96.0,true);
         }
         internal void Draw(Rectangle card,int top,double dpi,bool visible) {
             double now=Now,dt=now-previous;
             previous=now;
             h=(int)Math.Min(Math.Min(122*dpi*ScaleFactor,card.Width*Math.Min(.245,.19*ScaleFactor)),(card.Top-top-8)/1.88);
             if(h<32){Hide();return;}
+            int reserve=visible?effort.ReservedWidth(card):0;
+            if(reserve>0)h=Math.Min(h,Math.Max(30,(card.Width-reserve)/2));
             first=card.Left+h;
-            span=card.Width-h*2;
+            span=Math.Max(1,card.Width-h*2-reserve);
             motion.Tick(now,dt,span,h);
             int pad=(int)Math.Round(17*dpi), depth=Math.Max(3,(int)Math.Round(4*dpi));
             if(!ShowSnow && snow.Visible) snow.Hide();

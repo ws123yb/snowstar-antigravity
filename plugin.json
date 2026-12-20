@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "snowstar-antigravity",
   "displayName": "Snowstar · 星雪",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "description": "Quiet light and dark themes with matching code colors. An independent companion walks along the Antigravity composer on Windows.",
   "logo": "assets/star.svg",
   "author": { "name": "ws123yb", "url": "https://github.com/ws123yb" },

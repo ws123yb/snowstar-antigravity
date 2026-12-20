@@ -36,7 +36,9 @@ with sync_playwright() as pw:
                 page.wait_for_timeout(300)
                 assert page.evaluate("guest ? guest.naturalWidth===1536 && guest.naturalHeight===2288 : sprites.every(img=>img.complete)")
                 page.screenshot(path=out/f'{who}{width}.png')
-        page.locator('#model').click()
+        entry=page.locator('#effort-entry')
+        assert entry.is_visible()
+        entry.click()
         slider=page.locator('#effort')
         if width<640:
             assert page.locator('#reason').bounding_box()['y']>page.locator('#model').bounding_box()['y']
@@ -77,6 +79,9 @@ with sync_playwright() as pw:
         page.screenshot(path=out/f'apex{width}.png')
         page.keyboard.press('Escape')
         page.mouse.click(*center(page.locator('#star')),button='right')
+        assert slider.is_visible()
+        page.keyboard.press('Escape')
+        page.locator('#model').click()
         assert slider.is_visible()
         page.keyboard.press('Escape')
         page.reload()

@@ -21,6 +21,13 @@ textarea::placeholder{color:var(--comment);opacity:.82}
 footer{gap:11px;margin-top:6px;color:var(--comment);font-size:14px}
 .local{margin-left:auto;font-size:12px}
 #model{margin-left:-4px;padding:5px 8px;font-weight:500;color:var(--foreground);gap:6px}
+#model i{font-style:normal}
+#effort-entry{height:26px;width:112px;padding:0 9px;font-size:12px;gap:8px;flex:none;background:#222333;color:#ebecff;border:1px solid #555381;border-radius:9px}
+#effort-entry:hover{background:#312f4e;border-color:#a38eff}
+#effort-entry svg:first-child{width:16px;stroke:#ad9eff;stroke-width:3}
+#effort-entry svg:last-child{width:12px;color:#b2b4dd;stroke-width:2.5}
+@media(max-width:570px){#model i{display:none}footer{gap:4px}#model{padding-inline:2px}}
+@media(max-width:370px){#effort-entry{width:auto;gap:4px;padding-inline:6px}#effort-entry svg:last-child{display:none}}
 #model span{font-size:12px;line-height:20px;padding:0 7px;border-radius:6px;color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent);font-weight:600}
 #send{color:var(--card);background:var(--primary);width:34px;height:34px;border-radius:50%;padding:0}
 #send:hover{filter:brightness(1.09)}

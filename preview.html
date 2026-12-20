@@ -29,13 +29,14 @@
     <button id="star" aria-label="点击追星，右键调节思考强度"><img src="assets/star.svg" alt=""></button>
     <textarea rows="1" aria-label="模拟输入框" placeholder="写下你的想法…"></textarea>
     <footer>
-      <button id="model" popovertarget="reason" aria-label="调节 Gemini Helium 思考强度">Gemini Helium<span>Medium</span></button>
+      <button id="model" popovertarget="reason" aria-label="调节 Gemini Helium 思考强度"><i>Gemini Helium</i><span>Medium</span></button>
+      <button id="effort-entry" popovertarget="reason" aria-label="思考强度"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 17v-4M7 17v-8M12 17V5M17 17V2"/></svg>思考强度<svg aria-hidden="true"><use href="#down"/></svg></button>
       <span class="local" role="status">本地模拟</span>
       <button id="send" aria-label="预览发送动画，不发送内容"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
     </footer>
   </main>
   <section id="reason" class="ag-cs-effort-popover" data-effort-style="chatgpt" popover></section>
-  <span id="scope">仅模拟交互。真实切档请在反重力中右键小星星。</span>
+  <span id="scope">仅模拟交互。真实切档请在反重力聊天框点击思考强度。</span>
   <nav aria-label="选择伙伴"></nav>
   <p id="hint" role="status">轻点跳跃 · 摸摸头 · 拖动换位 · 右键休息</p>
 </div>
