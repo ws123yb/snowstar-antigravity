@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 120">
+<title>Snowstar</title>
+<defs>
+  <linearGradient id="spectrum" x1=".15" y1=".16" x2=".83" y2=".9">
+    <stop stop-color="#ffe694"/>
+    <stop offset=".34" stop-color="#ffcfaa"/>
+    <stop offset=".55" stop-color="#e1ddff"/>
+    <stop offset=".78" stop-color="#9adeff"/>
+    <stop offset="1" stop-color="#9ff9d2"/>
+  </linearGradient>
+  <radialGradient id="coral" cx=".44" cy="0" r=".68">
+    <stop stop-color="#ff8cb5"/><stop offset="1" stop-color="#ff88bc" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="ice" cx=".99" cy=".42" r=".6">
+    <stop stop-color="#6abaf9"/><stop offset="1" stop-color="#76bdff" stop-opacity="0"/>
+  </radialGradient>
+  <path id="star" d="M-9-35Q0-60 9-35L15-21Q17-16 23-14L39-9Q58-1 39 8L22 15Q16 17 14 24L9 38Q0 60-9 38L-15 22Q-17 16-23 15L-39 9Q-59 1-39-9L-22-16Q-16-18-14-23Z"/>
+</defs>
+<g id="companion">
+  <use href="#star" fill="url(#spectrum)" stroke="#d4f4ff" stroke-width="2"/>
+  <use href="#star" fill="url(#coral)"/><use href="#star" fill="url(#ice)"/>
+  <g fill="#432e53"><ellipse cx="-12" cy="-3" rx="3.1" ry="5"/><ellipse cx="12" cy="-3" rx="3.1" ry="5"/></g>
+  <path d="M-4 2Q0 9 4 2" fill="none" stroke="#633f5a" stroke-width="2.6" stroke-linecap="round"/>
+  <g fill="#ff8c96"><ellipse cx="-19" cy="4" rx="5" ry="3.1"/><ellipse cx="19" cy="4" rx="5" ry="3.1"/></g>
+</g>
+</svg>

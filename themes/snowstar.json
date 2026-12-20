@@ -1,0 +1,50 @@
+{
+  "id": "snowstar",
+  "label": "Snowstar · 星雪猫娘",
+  "mode": "dark",
+  "seeds": {
+    "background": "#0e1323",
+    "foreground": "#ecf2ff",
+    "primary": "#a6c6ff",
+    "primaryForeground": "#0c1937",
+    "codeForeground": "#ffdcaa",
+    "sidebar": "#0c101f",
+    "card": "#1c2335",
+    "homeGlow": "#8c9dff0d",
+    "border": "#a6c7ff24",
+    "cardBorder": "#c7e1ff38",
+    "link": "#95dbff",
+    "success": "#87ebce",
+    "warning": "#ffd18a",
+    "error": "#ff9aa8",
+    "sidebarStrong": "#060d1e",
+    "cardStrong": "#141b31",
+    "borderStrong": "#a6c7ff66",
+    "cardBorderStrong": "#c7e1ff80"
+  },
+  "syntax": {
+    "comment": "#9caecc",
+    "punctuation": "#cbd8f0",
+    "property": "#94dfff",
+    "deleted": "#ff98aa",
+    "inserted": "#8deacd",
+    "tag": "#ffabc4",
+    "constant": "#ffcd8b",
+    "number": "#ffd495",
+    "string": "#96ead9",
+    "attrName": "#ccbaff",
+    "builtin": "#8ce3ff",
+    "operator": "#f9b3cc",
+    "variable": "#f2f6ff",
+    "attrValue": "#9dedc0",
+    "keyword": "#ffaccb",
+    "function": "#a6d9ff",
+    "className": "#e5bbff",
+    "regex": "#ffe29e"
+  },
+  "wallpapers": {
+    "home": { "src": "assets/home.svg" },
+    "chat": { "src": "assets/sky.svg" },
+    "chatColumn": { "src": "assets/runner.svg" }
+  }
+}
