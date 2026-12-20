@@ -8,7 +8,8 @@ function theme(p) {
   document.body.dataset.look=p.id;
   for(const button of select('#colors').children)button.setAttribute('aria-pressed',String(button.dataset.mode===p.id));
   select('#colors').hidePopover();
-  displayed=-1;showTier(saved);
+  reason.dataset.effortTheme=p.mode;
+  badgeColor();
 }
 for(let i=0;i<4;i++)for(const p of [palettes[i],palettes[i+4]]){
   const b=document.createElement('button');
@@ -18,84 +19,30 @@ for(let i=0;i<4;i++)for(const p of [palettes[i],palettes[i+4]]){
   b.onclick=()=>theme(p);
   select('#colors').append(b);
 }
-const reason=select('#reason'), model=select('#model'), slider=select('#effort');
-const tiers=['低','中','高','极高'], ticks=Array.from(reason.querySelectorAll('.ticks i'));
-const field=select('#field').getContext('2d');
-const still=matchMedia('(prefers-reduced-motion: reduce)');
-let pointer=null, saved=1, displayed=-1, animation=0;
+const reason=select('#reason'), model=select('#model');
+let saved=1;
+try{const v=localStorage.getItem('snowstar.preview.effort');if(/^[0-3]$/.test(v))saved=+v}catch{}
+function badgeColor(){
+  const colors=root.dataset.depth==='dark'?['#80b5ff','#8e9eff','#a8a0ff','#c1a0ff']:['#265ab5','#3c53bb','#5547be','#6736be'];
+  model.style.setProperty('--ink',colors[saved]);
+}
+mountEffort(reason,saved,(n,display)=>{
+  saved=n;
+  model.querySelector('span').textContent=display;
+  model.setAttribute('aria-label','Gemini Helium 思考强度 '+display);
+  badgeColor();
+  try{localStorage.setItem('snowstar.preview.effort',String(n))}catch{}
+});
 function place(){
   const box=model.querySelector('span').getBoundingClientRect();
-  const width=Math.min(264,innerWidth*.96);
+  const width=Math.min(304,innerWidth-12);
   reason.style.left=Math.max(6,Math.min(innerWidth-width-6,box.x+(box.width-width)/2))+'px';
-  const below=innerWidth<640 && box.bottom+134<=innerHeight;
-  reason.style.top=Math.max(6,Math.min(innerHeight-118,below||box.top<133?box.bottom+10:box.top-122))+'px';
+  const below=innerWidth<640 && box.bottom+110<=innerHeight;
+  reason.style.top=Math.max(6,Math.min(innerHeight-96,below||box.top<106?box.bottom+10:box.top-100))+'px';
 }
-function dots(ms){
-  animation=0;
-  if(!reason.matches(':popover-open') || displayed!==3)return;
-  field.clearRect(0,0,460,52);
-  const wave=still.matches?105:ms*.09%390-60;
-  for(let col=0;col<46;col++)for(let row=0;row<5;row++){
-    const x=col*5+2.5, y=row*5+3;
-    const d=(x-wave+row*3)/29;
-    const shine=Math.exp(-d*d);
-    field.fillStyle='rgba(145,73,248,'+(.2+.46*((col*1297+row*751+col*row*419+col*col*187)%997)/996+.32*shine)+')';
-    field.fillRect(x*2-3,y*2-3,6,6);
-  }
-  if(!still.matches)animation=requestAnimationFrame(dots);
-}
-function paintTier(n,progress=n/3){
-  reason.style.setProperty('--progress',progress);
-  if(n===displayed)return;
-  const prior=displayed;
-  displayed=n;
-  reason.classList.toggle('apex',n===3);
-  const ink=root.dataset.depth==='dark'?['#a5aaff','#9699ff','#8688ff','#be89ff']:['#585edc','#514acf','#4338ca','#8439db'];
-  reason.style.setProperty('--ink',ink[n]);
-  const active=select('.caption strong');
-  active.textContent=tiers[n];
-  if(prior!==-1 && !still.matches)active.animate([{opacity:.3,transform:'translateY('+(n>prior?4:-4)+'px)'},{opacity:1,transform:'none'}],{duration:145});
-  ticks.forEach((t,i)=>t.classList.toggle('on',i<=n));
-  slider.value=n;slider.setAttribute('aria-valuetext',tiers[n]);
-  if(n===3 && !animation)dots(performance.now());
-}
-function showTier(n){
-  paintTier(n);
-  saved=n;
-  select('#model span').textContent=tiers[n];
-  model.style.setProperty('--ink',reason.style.getPropertyValue('--ink'));
-  model.setAttribute('aria-label','Gemini Helium 思考强度 '+tiers[n]);
-  try{localStorage.setItem('snowstar.preview.effort',String(n))}catch{}
-}
-function travel(e){
-  const b=slider.getBoundingClientRect();
-  const units=3*Math.max(0,Math.min(1,(e.clientX-b.left-8)/(b.width-16)));
-  const i=Math.floor(units),f=units-i;
-  paintTier(Math.round(units),(i+f*(.24+.76*f*(3-2*f)))/3);
-}
-function release(accept){
-  if(pointer===null)return;
-  pointer=null;reason.classList.remove('dragging');
-  showTier(accept?displayed:saved);
-}
-slider.onpointerdown=e=>{
-  if(pointer!==null||e.button!==0)return;
-  e.preventDefault();pointer=e.pointerId;reason.classList.remove('keyboard');
-  slider.focus({preventScroll:true});
-  slider.setPointerCapture(pointer);
-  reason.classList.add('dragging');travel(e);
-};
-slider.onpointermove=e=>{if(e.pointerId===pointer)travel(e)};
-slider.onpointerup=e=>{if(e.pointerId===pointer){travel(e);release(true)}};
-slider.onlostpointercapture=slider.onpointercancel=()=>release(false);
-slider.onkeydown=()=>reason.classList.add('keyboard');
-slider.oninput=()=>{if(pointer===null)showTier(+slider.value)};
-reason.querySelectorAll('.ends button').forEach((b,i)=>{b.onclick=()=>showTier(i*3)});
-reason.addEventListener('beforetoggle',e=>{if(e.newState==='open')place();else release(false)});
-reason.addEventListener('toggle',()=>{if(!animation)dots(performance.now())});
+reason.addEventListener('beforetoggle',e=>{if(e.newState==='open')place()});
 window.addEventListener('resize',place);
 window.addEventListener('scroll',()=>{if(reason.matches(':popover-open'))place()});
-try{const v=localStorage.getItem('snowstar.preview.effort');if(/^[0-3]$/.test(v))saved=+v}catch{}
 theme(palettes[0]);
 const speed=select('#speed'),size=select('#size'),quiet=select('#quiet');
 for(const ctl of [speed,size]){
@@ -188,7 +135,7 @@ let demoEnds=0;
 const local=select('.local');
 select('#send').onclick=()=>{
   reset();input.focus();
-  demoEnds=clock()+[.45,.9,1.5,2.3][+slider.value];
+  demoEnds=clock()+[.45,.9,1.5,2.3][saved];
   local.dataset.busy='true';
   local.textContent=select('#model span').textContent+' · 模拟思考中';
 };

@@ -10,7 +10,7 @@ using System.Drawing.Drawing2D;
 
 namespace Snowstar {
     // Read on demand. No references to closed Chromium menus are reused.
-    internal sealed class Effort : IDisposable {
+    internal sealed partial class Effort : IDisposable {
         internal static readonly string[] Tiers={"Off","Minimal","Light","Low","Medium","High","Extra","XHigh","Max","Ultra"};
         static readonly Regex Label=new Regex(
             @"^((?:Gemini|Claude|GPT|DeepSeek|Grok|Sonnet|Opus)[\w .+/()-]{0,64}?)\s+\(?(Off|Minimal|Light|Low|Medium|High|Extra|XHigh|Max|Ultra)(?: Thinking)?\)?(?:\s+(\(?(?:\d+[kKmM])\)?))?$",
@@ -179,15 +179,15 @@ namespace Snowstar {
             return true;
         }
 
-        const int Width=264, Padding=25, Span=Width-2*Padding;
-        static readonly string[] Labels={"关","最小","轻","低","中","高","加强","极高","最高","超高"};
-        readonly Layer panel=new Layer(false);
+        const int Width=304, Padding=31, Span=Width-2*Padding;
+        readonly Layer panel=new Layer(false),shadow=new Layer(true);
         readonly Timer timer=new Timer{Interval=120};
         Anchor owner;
         Menu menu;
         bool loading,disposed,dragging;
-        double position;
-        readonly Timer animation=new Timer{Interval=35};
+        double position,target,velocity,previous,stars;
+        int pending=-1;
+        readonly Timer animation=new Timer{Interval=16};
         readonly System.Diagnostics.Stopwatch motion=new System.Diagnostics.Stopwatch();
         int highlight,ttl;
         double scale;
@@ -197,16 +197,25 @@ namespace Snowstar {
 
         internal Effort(){
             animation.Tick+=delegate {
-                if(panel.Visible && menu!=null && highlight==menu.Choices.Length-1)Draw();
-                else animation.Stop();
+                if(menu==null || !panel.Visible){animation.Stop();return;}
+                double now=motion.Elapsed.TotalSeconds;
+                double dt=Math.Min(.05,now-previous);previous=now;
+                if(!SystemInformation.IsMenuAnimationEnabled)position=target;
+                else Advance(ref position,ref velocity,target,dt);
+                stars+=dt*Math.Max(.55,Math.Min(2,3*position-1));
+                if(position==target && pending>=0){
+                    if(InHost(owner))Load(owner,menu,pending);else Close();
+                    return;
+                }
+                Draw();
             };
             timer.Tick+=delegate {
                 if(!InHost(owner) || (!dragging && (--ttl<1 ||
                     (Control.MouseButtons!=MouseButtons.None && !panel.Bounds.Contains(Cursor.Position)))))Close();
             };
             panel.MouseDown+=delegate(object sender,MouseEventArgs e){
-                if(e.Button!=MouseButtons.Left || menu==null || e.Y<36*scale){Close();return;}
-                if(e.Y<55*scale && e.X>54*scale && e.X<(Width-62)*scale)return;
+                if(e.Button!=MouseButtons.Left || menu==null || e.Y<38*scale){Close();return;}
+                pending=-1;
                 dragging=true;panel.Capture=true;Move(e.X);
             };
             panel.MouseMove+=delegate(object sender,MouseEventArgs e){
@@ -218,29 +227,39 @@ namespace Snowstar {
                 Move(e.X);
                 int tier=menu.Choices[highlight];
                 dragging=false;panel.Capture=false;
-                if(tier==menu.Level){position=highlight;Draw();return;}
-                Load(owner,menu,tier);
+                target=(double)highlight/(menu.Choices.Length-1);
+                if(tier!=menu.Level)pending=tier;
+                Draw();
             };
             panel.MouseCaptureChanged+=delegate {
                 if(dragging && !panel.Capture)
                     panel.BeginInvoke((Action)delegate {if(!disposed && dragging && !panel.Capture)Close();});
             };
         }
-        internal static double Travel(double x,int count){
-            double units=Math.Max(0,Math.Min(count-1,(x-Padding)*(count-1)/Span));
-            double i=Math.Floor(units),f=units-i;
-            return i+f*(.24+.76*f*(3-2*f));
+        // Velocity-limited follow and release, matching the Codex reference.
+        internal static void Advance(ref double x,ref double v,double goal,double dt){
+            double error=goal-x, distance=Math.Abs(error);
+            double speed=Math.Min(6,Math.Min(20*distance,Math.Sqrt(240*distance)));
+            double a=Math.Max(-240,Math.Min(240,40*(Math.Sign(error)*speed-v)));
+            v=Math.Max(-6,Math.Min(6,v+a*dt));
+            if(distance<.0015 && Math.Abs(v)<.02 || (error*v>=0 && Math.Abs(v*dt)>=distance)){
+                x=goal;v=0;return;
+            }
+            x=Math.Max(0,Math.Min(1,x+v*dt));
+            if(x==0 || x==1)v=0;
+        }
+        internal static double Travel(double x){
+            return Math.Max(0,Math.Min(1,(x-Padding)/Span));
         }
         void Move(int x){
-            int n=Detent(x/scale,menu.Choices.Length);
-            position=Travel(x/scale,menu.Choices.Length);
-            if(n!=highlight)motion.Restart();
-            highlight=n;status="";ttl=90;Draw();
+            highlight=Detent(x/scale,menu.Choices.Length);
+            target=Travel(x/scale);status="";ttl=90;
+            Draw();
         }
         internal static int Detent(double x,int count) {
-            return Math.Max(0,Math.Min(count-1,(int)Math.Round((x-Padding)*(count-1)/Span,MidpointRounding.AwayFromZero)));
+            return Math.Max(0,Math.Min(count-1,(int)Math.Round(Travel(x)*(count-1),MidpointRounding.AwayFromZero)));
         }
-        void Close(){timer.Stop();animation.Stop();dragging=false;panel.Capture=false;panel.Hide();menu=null;}
+        void Close(){pending=-1;timer.Stop();animation.Stop();dragging=false;panel.Capture=false;panel.Hide();shadow.Hide();menu=null;}
         internal void Open(Anchor a){
             if(loading || disposed)return;
             if(panel.Visible){Close();return;}
@@ -274,19 +293,27 @@ namespace Snowstar {
             }else status="未能确认，请检查当前模型";
             highlight=menu==null?0:Array.IndexOf(menu.Choices,menu.Level);
             ttl=menu==null?28:status=="已应用"?15:90;
-            position=highlight;
+            position=target=menu==null?0:(double)highlight/(menu.Choices.Length-1);
+            velocity=previous=stars=0;
             motion.Restart();Draw();timer.Start();
         }
         void Draw(){
-            bool apex=menu!=null && highlight==menu.Choices.Length-1;
-            if(apex && SystemInformation.IsMenuAnimationEnabled)animation.Start();
-            else animation.Stop();
-            using(var bmp=Slider(scale,menu==null?null:menu.Choices,highlight,status,position,motion.Elapsed.TotalSeconds,dragging)){
+            bool animated=SystemInformation.IsMenuAnimationEnabled;
+            if(!animated)position=target;
+            if(menu!=null && (pending>=0 || position!=target || (animated && position>1.0/3))){
+                if(!animation.Enabled)previous=motion.Elapsed.TotalSeconds;
+                animation.Start();
+            }else animation.Stop();
+            using(var bmp=Slider(scale,menu==null?null:menu.Choices,highlight,status,position,stars,motion.Elapsed.TotalSeconds,animated)){
                 var badge=menu==null?new Point(owner.Card.Left+bmp.Width/2,owner.Card.Top):menu.Badge;
                 var dest=new Point(badge.X-bmp.Width/2,badge.Y-bmp.Height-(int)(10*scale));
                 var area=Screen.FromHandle(owner.Host).WorkingArea;
                 dest.X=Math.Max(area.Left,Math.Min(dest.X,area.Right-bmp.Width));
                 dest.Y=Math.Max(area.Top,Math.Max(owner.Window.Top,dest.Y));
+                if(!shadow.Visible){
+                    using(var shade=Shadow(scale,menu==null?75:90))
+                        shadow.Present(shade,new Point(dest.X-(int)Math.Round(48*scale),dest.Y-(int)Math.Round(30*scale)));
+                }
                 panel.Present(bmp,dest);
             }
         }
@@ -298,77 +325,6 @@ namespace Snowstar {
             shape.CloseFigure();return shape;
         }
 
-        // A restrained tint at normal levels, animated five-row field at the top only.
-        static void Field(Graphics g,double seconds){
-            double wave=(seconds*90)%390-60;
-            using(var dot=new SolidBrush(Color.White)){
-                for(int x=0;x<46;x++)for(int y=0;y<5;y++){
-                    double d=(x*5+2.5-wave+y*3)/29;
-                    int value=((x*1297+y*751+x*y*419+x*x*187)%997)*22/996;
-                    dot.Color=Color.FromArgb(81+value*5+(int)(64*Math.Exp(-d*d)),176,103,255);
-                    g.FillRectangle(dot,18+x*5,64.5f+y*5,3,3);
-                }
-            }
-        }
-        static void Pill(Graphics g,float x,Color color,bool down){
-            float w=down?17:16, h=down?32:30;
-            using(var brush=new SolidBrush(Color.White)){
-                for(int d=6;d>=1;d--){
-                    brush.Color=Color.FromArgb(23-3*d,color);
-                    using(var halo=Round(x-w/2-d,76-h/2-d,w+2*d,h+2*d,5+d))g.FillPath(brush,halo);
-                }
-                brush.Color=Color.FromArgb(76,0,0,0);
-                using(var shadow=Round(x-w/2,78-h/2,w,h,5))g.FillPath(brush,shadow);
-                using(var grip=Round(x-w/2,76-h/2,w,h,5))g.FillPath(Brushes.White,grip);
-            }
-        }
-        internal static Bitmap Slider(double scale,int[] steps,int selected,string status,
-                double position=-1,double seconds=0,bool dragging=false){
-            int height=steps==null?75:107;
-            var bmp=new Bitmap((int)Math.Ceiling(Width*scale),(int)Math.Ceiling(height*scale));
-            using(var g=Graphics.FromImage(bmp))
-            using(var bg=new SolidBrush(Color.FromArgb(34,34,37)))
-            using(var edge=new Pen(Color.FromArgb(65,65,69)))
-            using(var muted=new SolidBrush(Color.FromArgb(180,180,190)))
-            using(var hint=new SolidBrush(Color.FromArgb(157,157,166)))
-            using(var track=new SolidBrush(Color.FromArgb(53,53,57)))
-            using(var small=new Font("Microsoft YaHei UI",12,FontStyle.Regular,GraphicsUnit.Pixel))
-            using(var label=new Font("Microsoft YaHei UI",13,FontStyle.Regular,GraphicsUnit.Pixel))
-            using(var value=new Font("Microsoft YaHei UI",14,FontStyle.Bold,GraphicsUnit.Pixel))
-            using(var right=new StringFormat{Alignment=StringAlignment.Far})
-            using(var shape=Round(.5f,.5f,Width-1,height-1,14)){
-                g.ScaleTransform((float)scale,(float)scale);
-                g.SmoothingMode=SmoothingMode.AntiAlias;
-                g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-                g.FillPath(bg,shape);g.DrawPath(edge,shape);
-                g.DrawString("思考强度",label,muted,15,13);
-                if(steps==null){g.DrawString(status,small,muted,15,40);return bmp;}
-                if(position<0)position=selected;
-                int last=steps.Length-1;
-                float step=Span/(float)last, end=Padding+(float)position*step;
-                int shade=163-36*selected/last;
-                Color ink=selected==last?Color.FromArgb(191,134,255):Color.FromArgb(shade,shade+6,255);
-                using(var accent=new SolidBrush(ink))g.DrawString(Labels[steps[selected]],value,accent,75,12);
-                g.DrawString(status,small,muted,Width-15,14,right);
-                g.DrawString("更快",small,hint,15,38);
-                g.DrawString("更智能",small,hint,Width-15,38,right);
-                using(var bar=Round(17,63,230,26,8)){
-                    g.FillPath(track,bar);
-                    var saved=g.Save();
-                    g.SetClip(bar);
-                    if(selected==last)Field(g,seconds);
-                    else {
-                        using(var fill=new SolidBrush(Color.FromArgb(70,ink)))g.FillRectangle(fill,17,63,end-17,26);
-                        using(var accent=new SolidBrush(ink)){
-                            for(int i=0;i<steps.Length;i++)g.FillEllipse(i<=selected?accent:hint,Padding+i*step-2,74,4,4);
-                        }
-                    }
-                    g.Restore(saved);
-                }
-                Pill(g,end,ink,dragging);
-            }
-            return bmp;
-        }
-        public void Dispose(){disposed=true;timer.Dispose();animation.Dispose();panel.Dispose();}
+        public void Dispose(){disposed=true;timer.Dispose();animation.Dispose();panel.Dispose();shadow.Dispose();}
     }
 }

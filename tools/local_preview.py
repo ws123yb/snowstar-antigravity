@@ -8,7 +8,7 @@ import zipfile
 root=Path(__file__).resolve().parents[1]
 out=root/'dist'/'Preview'
 out.mkdir(exist_ok=True,parents=True)
-for path in ['preview.js','preview.css','palettes.js','companions.js','art/cat.png','art/walk.png','assets/star.svg']:
+for path in ['preview.js','preview.css','effort.js','effort.css','THIRD_PARTY_NOTICES.txt','palettes.js','companions.js','art/cat.png','art/walk.png','assets/star.svg']:
     (out/path).parent.mkdir(exist_ok=True)
     shutil.copyfile(root/path,out/path)
 (out/'packs').mkdir(exist_ok=True)

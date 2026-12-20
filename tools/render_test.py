@@ -40,41 +40,50 @@ with sync_playwright() as pw:
         slider=page.locator('#effort')
         if width<640:
             assert page.locator('#reason').bounding_box()['y']>page.locator('#model').bounding_box()['y']
+        assert abs(page.locator('#reason').bounding_box()['width']-304)<1
+        assert slider.bounding_box()['height']==28
+        assert page.locator('.ag-cs-codex-knob').bounding_box()['width']==28
+        assert page.locator('.ag-cs-codex-star').count()==22
         slider.press('Home')
         sx,sy=center(slider)
-        half=slider.bounding_box()['width']/2-10
+        half=slider.bounding_box()['width']/2-14
         page.mouse.move(sx-half,sy)
         page.mouse.down()
         page.mouse.move(sx+half/3,sy,steps=12)
-        assert page.locator('#model span').text_content()=='低'
-        assert page.locator('.caption strong').text_content()=='高'
+        assert page.locator('#model span').text_content()=='Low'
+        page.wait_for_timeout(340)
+        assert page.locator('.ag-cs-codex-value').text_content()=='High'
         page.mouse.up()
-        assert slider.input_value()=='2'
-        assert page.locator('#model span').text_content()=='高'
+        assert slider.get_attribute('aria-valuenow')=='2'
+        assert page.locator('#model span').text_content()=='High'
         page.wait_for_timeout(200)
         page.screenshot(path=out/f'effort{width}.png')
         slider.press('ArrowRight')
-        assert page.locator('#model span').text_content()=='极高'
-        for n,label in enumerate(['低','中','高','极高']):
+        assert page.locator('#model span').text_content()=='XHigh'
+        for n,label in enumerate(['Low','Medium','High','XHigh']):
             page.mouse.click(sx+half*(n*2/3-1),sy)
-            assert slider.input_value()==str(n)
-            assert page.locator('.caption strong').text_content()==label
+            assert slider.get_attribute('aria-valuenow')==str(n)
+            assert page.locator('.ag-cs-codex-value').text_content()==label
             assert page.locator('#model span').text_content()==label
-            assert page.locator('#field').is_visible()==(n==3)
-        page.locator('.ends button').first.click()
-        assert slider.input_value()=='0'
-        page.locator('.ends button').last.click()
-        page.wait_for_timeout(220)
+            page.wait_for_timeout(380)
+            assert page.locator('#reason').get_attribute('data-energy')==('1' if n>1 else '0')
+            knob_x,_=center(page.locator('.ag-cs-codex-knob'))
+            assert abs(knob_x-(sx+half*(n*2/3-1)))<1
+        dot=page.locator('.ag-cs-codex-star').first
+        before=dot.bounding_box()['x']
+        page.wait_for_timeout(190)
+        assert abs(dot.bounding_box()['x']-before)>5
+        assert page.locator('.ag-cs-codex-star-dot').first.evaluate('el=>getComputedStyle(el).opacity')=='1'
         page.screenshot(path=out/f'apex{width}.png')
         page.keyboard.press('Escape')
         page.mouse.click(*center(page.locator('#star')),button='right')
         assert slider.is_visible()
         page.keyboard.press('Escape')
         page.reload()
-        assert slider.input_value()=='3'
+        assert slider.get_attribute('aria-valuenow')=='3'
         page.locator('#send').click()
         wait('read')
-        assert page.locator('.local').text_content()=='极高 · 模拟思考中'
+        assert page.locator('.local').text_content()=='XHigh · 模拟思考中'
         wait('jump')
         assert page.locator('.local').text_content()=='本地模拟'
         wait('walk')

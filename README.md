@@ -2,7 +2,7 @@
 
 在 Google Antigravity 的输入框上养一只会散步的伙伴。窗口缩放、侧栏变化、输入多行文字时，伙伴跟着输入框上沿移动。八套纯色外观可以单独选择，桌宠也能配你自己的主题。
 
-**[下载 Windows 主题套装](https://github.com/ws123yb/snowstar-antigravity/releases/download/v3.0.1/Snowstar-v3.0.1-Windows.zip)**　·　[只要桌宠 EXE](https://github.com/ws123yb/snowstar-antigravity/releases/download/v3.0.1/Snowstar-Pet.exe)　·　[独立桌宠插件 ZIP](https://github.com/ws123yb/snowstar-antigravity/releases/download/v3.0.1/Snowstar-Pet-v3.0.1-Plugin.zip)
+**[下载 Windows 主题套装](https://github.com/ws123yb/snowstar-antigravity/releases/download/v3.0.2/Snowstar-v3.0.2-Windows.zip)**　·　[只要桌宠 EXE](https://github.com/ws123yb/snowstar-antigravity/releases/download/v3.0.2/Snowstar-Pet.exe)　·　[独立桌宠插件 ZIP](https://github.com/ws123yb/snowstar-antigravity/releases/download/v3.0.2/Snowstar-Pet-v3.0.2-Plugin.zip)
 
 ![亚麻白主题和星雪猫娘的本地预览](docs/snowstar-v3.png)
 
@@ -55,7 +55,9 @@ agy plugin install https://github.com/ws123yb/snowstar-antigravity
 
 ## 调节思考强度
 
-在 Antigravity 聊天页，右键点伙伴旁的小星星。向左拖动偏向速度，向右偏向更深入的思考。直接点刻度也可以。滑钮在松手时吸附，最高档会显示动态点阵。档位取自当前模型的原生菜单。
+![Windows 版的 Medium、High 与 XHigh 档位动画演示](docs/effort.gif)
+
+在 Antigravity 聊天页，右键点伙伴旁的小星星。向左拖动偏向速度，向右偏向更深入的思考。直接点刻度也可以。白色圆钮在松手时吸附到最近的档位，右上角显示档名。高档位的蓝紫渐变滑轨上会出现流动星点。档位取自当前模型的原生菜单，`XHigh` 对应 `Extra High`。
 
 - 桌面版会展开原生模型菜单，短暂移动鼠标以展开子菜单，再将鼠标移回原位。期间移动鼠标会中止自动归位。请等滑块出现后再拖动。
 - 松手后插件会核对模型名和实际档位，读回目标档位才显示「已应用」。如果未能确认，请查看原生模型菜单。操作不会发送消息。
@@ -80,8 +82,8 @@ node build.mjs
 python tools/check.py
 python tools/package.py
 python tools/package_pet.py
-agy plugin validate --strict dist/Snowstar-v3.0.1-Windows.zip
-agy plugin validate --strict dist/Snowstar-Pet-v3.0.1-Plugin.zip
+agy plugin validate --strict dist/Snowstar-v3.0.2-Windows.zip
+agy plugin validate --strict dist/Snowstar-Pet-v3.0.2-Plugin.zip
 ```
 
 安装 Playwright 和 Chromium 后，`python tools/render_test.py` 检查预览页。构建命令加 `-Live` 可在已解锁的 Windows 桌面测试透明点穿和输入框锚点。运行时请展开 Antigravity 聊天窗口。将经验证的三个角色包按 `deepseek.zip`、`claude.zip`、`gpt.zip` 放在 `.work/companions/` 后，可执行 `python tools/local_preview.py` 生成供本机使用的离线预览。
@@ -90,4 +92,4 @@ agy plugin validate --strict dist/Snowstar-Pet-v3.0.1-Plugin.zip
 
 可选角色包来自 [yfcyy889-ops / Codex AI 娘桌宠合集](https://github.com/yfcyy889-ops/codex-ai-anime-girl-pets/tree/0b8f2dc035d9645684dcb291888a21d53920a36d)。角色设计参考 [上善无形与 ZipZipPipe 等人的社区作品](https://github.com/HABAI182/ai-girls-atlas)。图集归各自作者，未打入公开发行包，使用与再分发请遵循原作者说明。项目与相关模型品牌无官方关联。
 
-星雪的冬日灵感来自 [Eliza Huang 的主题展示](https://x.com/eliza_huang/status/2134387819594551398)。外观与滑块交互参考 [AGY Claude Style](https://github.com/0DNANCY/agy-claude-style)。[Antigravity 主题说明](https://antigravity.google/docs/themes/) · [Sidecar 说明](https://antigravity.google/docs/sidecars/)
+星雪的冬日灵感来自 [Eliza Huang 的主题展示](https://x.com/eliza_huang/status/2134387819594551398)。思考强度滑块采用 [AGY Claude Style](https://github.com/0DNANCY/agy-claude-style) 的 [Codex 滑块](https://github.com/Microqian2th/dsh-codex-effort-slider) 视觉组件。网页预览使用其中的样式和动画代码，Windows 版使用原生绘制。详见[第三方许可](THIRD_PARTY_NOTICES.txt)。[Antigravity 主题说明](https://antigravity.google/docs/themes/) · [Sidecar 说明](https://antigravity.google/docs/sidecars/)

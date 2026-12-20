@@ -4,7 +4,7 @@ Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
     $fx=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
     $refs=@("/r:$fx\WPF\UIAutomationClient.dll","/r:$fx\WPF\UIAutomationTypes.dll","/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:System.Xaml.dll","/r:System.IO.Compression.dll","/r:System.Drawing.dll","/r:System.Windows.Forms.dll")
-    $src=@("windows\Anchor.cs","windows\Layer.cs","windows\Motion.cs","windows\Painter.cs","windows\Snowstar.cs","windows\Portable.cs","windows\Atlas.cs","windows\Effort.cs")
+    $src=@("windows\Anchor.cs","windows\Layer.cs","windows\Motion.cs","windows\Painter.cs","windows\Snowstar.cs","windows\Portable.cs","windows\Atlas.cs","windows\Effort.cs","windows\EffortArt.cs")
     $out='dist\Snowstar-Pet.exe'
     New-Item -ItemType Directory -Force -Path dist | Out-Null
     $png=[IO.File]::ReadAllBytes((Resolve-Path 'art\star.png').Path)
@@ -14,7 +14,7 @@ try {
         $icon.Write([byte[]](0,0,1,0,1,0,144,144,0,0,1,0,32,0))
         $icon.Write([int]$png.Length);$icon.Write([int]22);$icon.Write($png)
     } finally { $icon.Dispose() }
-    $options=@('/nologo','/optimize+','/platform:x64','/codepage:65001','/win32icon:dist\Snowstar.ico','/resource:art\cat.png,cat.png','/resource:art\walk.png,walk.png','/resource:art\star.png,star.png')
+    $options=@('/nologo','/optimize+','/platform:x64','/codepage:65001','/win32icon:dist\Snowstar.ico','/resource:THIRD_PARTY_NOTICES.txt,THIRD_PARTY_NOTICES.txt','/resource:art\cat.png,cat.png','/resource:art\walk.png,walk.png','/resource:art\star.png,star.png')
     & "$fx\csc.exe" @options @refs /target:winexe "/out:$out" @src
     if($LASTEXITCODE -ne 0){throw 'Compilation failed'}
     if($Test){

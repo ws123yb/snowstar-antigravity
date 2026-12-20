@@ -36,21 +36,36 @@ namespace Snowstar {
                    !Effort.GroupLabel("Gemini Helium Medium New","gemini 4 neon",4),"match current model and tier only");
             for(int n=2;n<=10;n++)
                 for(int i=0;i<n;i++)
-                    if(Effort.Detent(25+214.0*i/(n-1),n)!=i)throw new Exception("bad slider mapping");
-            using(var slider=Effort.Slider(1.5,new[]{3,4,5,7},2,"已应用")){
-                Expect(slider.GetPixel(0,0).A==0 && slider.GetPixel(252,114).R==255,"slider rendering and DPI");
+                    if(Effort.Detent(31+242.0*i/(n-1),n)!=i)throw new Exception("bad slider mapping");
+            using(var slider=Effort.Slider(1.5,new[]{3,4,5,7},2,"",-1,1.64,1.64)){
+                Expect(slider.GetPixel(0,0).A==0 && slider.GetPixel(288,89).R==255,"slider rendering and DPI");
                 if(args.Length>0)slider.Save(System.IO.Path.Combine(args[0],"slider.png"));
             }
-            using(var apex=Effort.Slider(1.5,new[]{3,4,5,7},3,"",-1,1.8)){
+            using(var apex=Effort.Slider(1.5,new[]{3,4,5,7},3,"",-1,3.28,1.64)){
                 if(args.Length>0)apex.Save(System.IO.Path.Combine(args[0],"apex.png"));
-                Expect(apex.GetPixel(358,114).R==255,"highest tier handle");
+                Expect(apex.GetPixel(409,89).R==255,"highest tier handle");
             }
             double prior=-1;
-            for(int x=0;x<270;x++){
-                double p=Effort.Travel(x,4);
+            for(int x=0;x<316;x++){
+                double p=Effort.Travel(x)*3;
                 if(p<prior || p>3 || Effort.Detent(x,4)!=(int)Math.Floor(p+.5))
                     throw new Exception("slider drag tracking");
                 prior=p;
+            }
+            using(var shade=Effort.Shadow(1.5,90)){
+                if(args.Length>0)shade.Save(System.IO.Path.Combine(args[0],"shadow.png"));
+                Expect(shade.GetPixel(300,180).A>15,"effort shadow rendered");
+            }
+            double progress=0,velocity=0;
+            foreach(double target in new[]{1.0,0,1.0/3,2.0/3}){
+                for(int i=0;i<40;i++)Effort.Advance(ref progress,ref velocity,target,.016);
+                Expect(progress==target && velocity==0,"slider snaps to "+target);
+            }
+            using(var f1=Effort.Slider(1,new[]{3,4,5,7},3,"",-1,.1))
+            using(var f2=Effort.Slider(1,new[]{3,4,5,7},3,"",-1,.45)){
+                int changed=0;
+                for(int y=46;y<73;y++)for(int x=26;x<256;x++)if(f1.GetPixel(x,y)!=f2.GetPixel(x,y))changed++;
+                Expect(f1.Size==new Size(304,90) && changed>40,"animated starfield on original 304px panel");
             }
             var m=new Motion();
             for(int i=0;i<96;i++) m.Tick(i*.05,.05,500,122);
@@ -136,6 +151,16 @@ namespace Snowstar {
                     Expect(WindowFromPoint(new Point(at.X+200,at.Y+265))==layer.Handle,"pet hit target");
                     Expect(WindowFromPoint(new Point(at.X+30,at.Y+30))!=layer.Handle,"empty pixel click through");
                     Expect(WindowFromPoint(new Point(at.X+150,at.Y+367))!=line.Handle,"snow click through");
+                    layer.Hide();line.Hide();
+                    using(var shadow=Effort.Shadow(1,90))
+                    using(var panel=Effort.Slider(1,new[]{3,4,5,7},2,"")){
+                        line.Present(shadow,new Point(at.X-48,at.Y-30));
+                        layer.Present(panel,at);
+                        Application.DoEvents();
+                        Expect(WindowFromPoint(new Point(at.X+192,at.Y+60))==layer.Handle,"effort thumb hit target");
+                        Expect(WindowFromPoint(new Point(at.X+152,at.Y+98))!=line.Handle,"effort shadow click through");
+                        Expect(Win.GetForegroundWindow()==foreground,"effort control does not take focus");
+                    }
                     layer.Hide();line.Hide();
                 }
                 bool verified=false;

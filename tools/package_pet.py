@@ -21,7 +21,7 @@ for source, destination in ((exe,root/'pet/sidecars/companion'/exe.name),
                             (root/'assets/star.svg',root/'pet/assets/star.svg')):
     destination.parent.mkdir(parents=True,exist_ok=True)
     shutil.copyfile(source,destination)
-files={'plugin.json':root/'pet/plugin.json',control:root/'pet'/control,
+files={'THIRD_PARTY_NOTICES.txt':root/'THIRD_PARTY_NOTICES.txt','plugin.json':root/'pet/plugin.json',control:root/'pet'/control,
        'assets/star.svg':root/'pet/assets/star.svg','sidecars/companion/'+exe.name:exe}
 if folder.exists():
     assert not [p for p in folder.rglob('*') if p.is_file() and p.relative_to(folder).as_posix() not in files]

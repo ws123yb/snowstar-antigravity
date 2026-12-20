@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Snowstar · 主题与伙伴</title>
 <link rel="stylesheet" href="preview.css">
+<link rel="stylesheet" href="effort.css">
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
  <symbol id="flower" viewBox="0 0 32 32"><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 2v28M2 16h28M6.1 6.1l19.8 19.8m0-19.8L6.1 25.9"/><path d="M12 5l4 4 4-4M5 12l4 4-4 4m22-8-4 4 4 4M12 27l4-4 4 4" stroke-width="1.9"/></g></symbol>
@@ -28,29 +29,18 @@
     <button id="star" aria-label="点击追星，右键调节思考强度"><img src="assets/star.svg" alt=""></button>
     <textarea rows="1" aria-label="模拟输入框" placeholder="写下你的想法…"></textarea>
     <footer>
-      <button id="model" popovertarget="reason" aria-label="调节 Gemini Helium 思考强度">Gemini Helium<span>中</span></button>
+      <button id="model" popovertarget="reason" aria-label="调节 Gemini Helium 思考强度">Gemini Helium<span>Medium</span></button>
       <span class="local" role="status">本地模拟</span>
       <button id="send" aria-label="预览发送动画，不发送内容"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
     </footer>
   </main>
-  <section id="reason" popover>
-    <div class="caption"><label for="effort">思考强度</label><strong>中</strong></div>
-    <div class="ends"><button>更快</button><button>更智能</button></div>
-    <div class="rail">
-      <div class="groove" aria-hidden="true">
-        <div class="level"></div>
-        <div class="ticks"><i></i><i></i><i></i><i></i></div>
-        <canvas id="field" width="460" height="52"></canvas>
-      </div>
-      <div class="handle"></div>
-      <input id="effort" type="range" min="0" max="3" step="1" value="1" aria-describedby="scope">
-    </div>
-    <span id="scope">仅模拟交互。真实切档请在反重力中右键小星星。</span>
-  </section>
+  <section id="reason" class="ag-cs-effort-popover" data-effort-style="chatgpt" popover></section>
+  <span id="scope">仅模拟交互。真实切档请在反重力中右键小星星。</span>
   <nav aria-label="选择伙伴"></nav>
   <p id="hint" role="status">轻点跳跃 · 摸摸头 · 拖动换位 · 右键休息</p>
 </div>
 <script src="palettes.js"></script>
 <script src="companions.js"></script>
+<script src="effort.js"></script>
 <script src="preview.js"></script>
 </body></html>
